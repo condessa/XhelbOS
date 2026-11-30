@@ -1,16 +1,20 @@
 SHELL := /bin/bash
 
-.PHONY: help assets assets-render build clean check test-iso
+.PHONY: help doctor assets assets-render build clean check test-iso
 
 help:
 	@echo "ChelbOS 1.0 «Silves»"
 	@echo ""
+	@echo "  make doctor         verificar o ambiente de construção"
 	@echo "  make assets         copiar a arte para a árvore de construção"
 	@echo "  make assets-render  regenerar a arte a partir dos SVG/fotografia"
 	@echo "  make build          construir a ISO (precisa de sudo/root)"
 	@echo "  make clean          apagar artefactos de construção"
 	@echo "  make check          validações estáticas do projeto"
 	@echo "  make test-iso       arrancar a ISO em QEMU (TCG)"
+
+doctor:
+	./scripts/doctor.sh
 
 assets:
 	./scripts/sync-assets.sh

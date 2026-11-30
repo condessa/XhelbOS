@@ -38,7 +38,7 @@ extra. Tudo isso fica a um clique no *Software*.
 
 ```bash
 git clone <este-repositório> chelbOS && cd chelbOS
-sudo apt install live-build
+sudo apt install live-build xorriso isolinux mtools
 sudo ./scripts/build.sh        # ou: make build
 ```
 

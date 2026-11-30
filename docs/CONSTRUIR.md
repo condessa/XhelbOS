@@ -8,7 +8,7 @@ Requisitos: Debian 13 (trixie) com root, 15 GB livres, Internet.
 
 ```bash
 sudo apt update
-sudo apt install live-build git qemu-system-x86
+sudo apt install live-build xorriso isolinux mtools git qemu-system-x86
 ```
 
 `live-build` traz o `debootstrap`. Para testar em UEFI, instala também
