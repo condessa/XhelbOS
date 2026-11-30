@@ -21,6 +21,8 @@ inspirada no **Castelo de Silves**, no Algarve.
 | Software | GNOME Software com repositórios Debian (PackageKit) e Flathub, Synaptic, GDebi, atualizações automáticas, fwupd |
 | Hardware | firmware Wi-Fi (Intel, Realtek, Atheros, Broadcom), microcódigo Intel/AMD, Bluetooth, impressão, digitalização |
 | Instalação | Calamares 3.3 com marca XhelbOS, em português, instalação ao lado / disco inteiro / manual |
+
+![Boas-vindas do instalador XhelbOS](docs/images/calamares-welcome.png)
 | Arranque | GRUB temático, Plymouth com o castelo, login LightDM/Slick Greeter |
 
 O conjunto é intencionalmente enxuto: não traz jogos, IDE, servidores nem suítes
