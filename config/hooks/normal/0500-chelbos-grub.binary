@@ -1,0 +1,64 @@
+#!/bin/bash
+# Ajustes finais da ISO: menu GRUB próprio e metadados do disco.
+# Corre a partir do diretório binary/ (hook de fase binary do live-build).
+set -euo pipefail
+
+GRUB="boot/grub/grub.cfg"
+[ -f "${GRUB}" ] || exit 0
+
+cp -f "${GRUB}" "${GRUB}.orig"
+
+python3 - "${GRUB}" <<'PY'
+import re
+import sys
+
+path = sys.argv[1]
+text = open(path, encoding="utf-8").read()
+
+labels = [
+    ("Live system (autodetect) (fail-safe mode)", "ChelbOS — deteção automática (modo de compatibilidade)"),
+    ("Live system (autodetect)", "ChelbOS — deteção automática"),
+    ("Live system (amd64 fail-safe mode)", "ChelbOS 1.0 «Silves» — modo de compatibilidade"),
+    ("Live system (amd64)", "ChelbOS 1.0 «Silves»"),
+    ("Live system, kernel ", "ChelbOS — kernel "),
+    (" (fail-safe mode)", " (modo de compatibilidade)"),
+]
+for old, new in labels:
+    text = text.replace(old, new)
+
+# Duplicar a primeira entrada como «Instalar o ChelbOS».
+pattern = re.compile(r'menuentry "[^"]*" \{[^}]*\}\n', re.S)
+entries = list(pattern.finditer(text))
+install_added = False
+if entries:
+    first = entries[0]
+    block = first.group(0)
+    new_block = re.sub(r'menuentry "[^"]*"', 'menuentry "Instalar o ChelbOS"', block, count=1)
+    # acrescentar o parâmetro de arranque na linha linux
+    new_block = re.sub(r'(\n\s*linux\s+[^\n]*?)(\n)', r'\1 chelbos.installer=1\2', new_block, count=1)
+    text = text[: first.end()] + new_block + text[first.end():]
+    install_added = True
+
+head = """# ChelbOS 1.0 «Silves» — menu de arranque
+set gfxmode=1920x1080,1280x720,auto
+set gfxpayload=keep
+if loadfont ($root)/boot/grub/unicode.pf2 ; then
+    insmod gfxterm
+    insmod png
+    terminal_output gfxterm
+fi
+set theme=($root)/boot/grub/themes/chelbos/theme.txt
+export theme
+set default=0
+set timeout=10
+
+"""
+open(path, "w", encoding="utf-8").write(head + text)
+print(f"GRUB: {len(entries)} entradas, instalação adicionada: {install_added}")
+PY
+
+# Metadados do disco (usados pelo arranque EFI para encontrar a raiz)
+printf 'ChelbOS 1.0 "Silves" - amd64\n' > .disk/info
+
+# Limpeza do ficheiro de origem (não precisa de ir na ISO)
+rm -f "${GRUB}.orig"

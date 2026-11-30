@@ -1,0 +1,82 @@
+#!/bin/bash
+# Configuração do sistema ChelbOS dentro do chroot (corre como root).
+set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive
+
+echo "ChelbOS: a configurar locale, teclado e fuso horário…"
+
+# --- Locale ---------------------------------------------------------------
+if [ -f /etc/locale.gen ]; then
+	sed -i 's/^# *\(pt_PT.UTF-8 UTF-8\)/\1/' /etc/locale.gen
+	grep -q '^pt_PT.UTF-8 UTF-8' /etc/locale.gen || echo 'pt_PT.UTF-8 UTF-8' >> /etc/locale.gen
+fi
+locale-gen
+update-locale LANG=pt_PT.UTF-8 LANGUAGE=pt_PT:pt
+
+# --- Fuso horário ---------------------------------------------------------
+ln -sf /usr/share/zoneinfo/Europe/Lisbon /etc/localtime
+printf 'Europe/Lisbon\n' > /etc/timezone
+dpkg-reconfigure -f noninteractive tzdata || true
+
+# --- Esquemas GSettings ---------------------------------------------------
+glib-compile-schemas /usr/share/glib-2.0/schemas
+
+# --- Defaults dos applets do Cinnamon ------------------------------------
+if [ -x /usr/share/chelbos/patch-cinnamon.py ]; then
+	python3 /usr/share/chelbos/patch-cinnamon.py
+fi
+
+# --- Tema Cinnamon Chelb --------------------------------------------------
+mkdir -p /usr/share/themes/Chelb
+rm -rf /usr/share/themes/Chelb/cinnamon
+cp -a /usr/share/cinnamon/theme /usr/share/themes/Chelb/cinnamon
+cat /usr/share/chelbos/theme-overrides.css >> /usr/share/themes/Chelb/cinnamon/cinnamon.css
+
+# --- Plymouth -------------------------------------------------------------
+if command -v plymouth-set-default-theme >/dev/null 2>&1; then
+	plymouth-set-default-theme -R chelbos || plymouth-set-default-theme chelbos || true
+fi
+
+# --- Serviços -------------------------------------------------------------
+systemctl enable lightdm.service >/dev/null 2>&1 || true
+systemctl enable NetworkManager.service >/dev/null 2>&1 || true
+systemctl enable bluetooth.service >/dev/null 2>&1 || true
+systemctl enable cups.service >/dev/null 2>&1 || true
+systemctl enable avahi-daemon.service >/dev/null 2>&1 || true
+
+# --- Calamares: remover atalhos do Debian --------------------------------
+rm -f /usr/share/applications/calamares-install-debian.desktop
+rm -f /etc/xdg/autostart/calamares-desktop-icon.desktop
+rm -f /usr/bin/calamares-install-debian /usr/bin/add-calamares-desktop-icon
+
+# --- Permissões das ferramentas ChelbOS ----------------------------------
+chmod 0755 /usr/bin/chelbos-install /usr/bin/chelbos-welcome 2>/dev/null || true
+chmod 0755 /usr/lib/live/config/9990-chelbos 2>/dev/null || true
+find /usr/share/chelbos -type f -exec chmod 0644 {} + 2>/dev/null || true
+[ -f /usr/share/chelbos/patch-cinnamon.py ] && chmod 0755 /usr/share/chelbos/patch-cinnamon.py
+
+# --- Flatpak / Flathub ----------------------------------------------------
+if [ -d /etc/flatpak ] && [ ! -e /etc/flatpak/remotes.d/flathub.flatpakrepo ]; then
+	mkdir -p /etc/flatpak/remotes.d
+	curl -fsSL --max-time 40 -o /etc/flatpak/remotes.d/flathub.flatpakrepo \
+		https://flathub.org/repo/flathub.flatpakrepo 2>/dev/null || \
+		rm -f /etc/flatpak/remotes.d/flathub.flatpakrepo
+fi
+
+# --- Pastas pessoais em português ----------------------------------------
+cat > /etc/xdg/user-dirs.defaults <<'EOF'
+# Pastas pessoais por omissão no ChelbOS (pt-PT)
+DESKTOP=Ambiente de Trabalho
+DOWNLOAD=Transferências
+TEMPLATES=Modelos
+PUBLICSHARE=Partilha
+DOCUMENTS=Documentos
+MUSIC=Música
+PICTURES=Imagens
+VIDEOS=Vídeos
+EOF
+
+# --- initramfs (tema Plymouth, firmware, live-boot) -----------------------
+update-initramfs -u -k all
+
+echo "ChelbOS: configuração concluída."

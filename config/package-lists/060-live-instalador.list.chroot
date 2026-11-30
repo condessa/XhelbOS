@@ -1,0 +1,24 @@
+# Suporte live, instalador gráfico e arranque (BIOS + UEFI)
+live-boot
+live-boot-initramfs-tools
+live-config
+live-config-systemd
+live-tools
+initramfs-tools
+plymouth
+plymouth-themes
+squashfs-tools
+calamares
+calamares-settings-debian
+grub-pc-bin
+grub-efi-amd64-bin
+grub-efi-amd64-signed
+shim-signed
+grub2-common
+grub-common
+efibootmgr
+os-prober
+cryptsetup-initramfs
+xfsprogs
+btrfs-progs
+f2fs-tools

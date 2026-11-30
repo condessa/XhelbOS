@@ -1,0 +1,46 @@
+SHELL := /bin/bash
+
+.PHONY: help assets assets-render build clean check test-iso
+
+help:
+	@echo "ChelbOS 1.0 «Silves»"
+	@echo ""
+	@echo "  make assets         copiar a arte para a árvore de construção"
+	@echo "  make assets-render  regenerar a arte a partir dos SVG/fotografia"
+	@echo "  make build          construir a ISO (precisa de sudo/root)"
+	@echo "  make clean          apagar artefactos de construção"
+	@echo "  make check          validações estáticas do projeto"
+	@echo "  make test-iso       arrancar a ISO em QEMU (TCG)"
+
+assets:
+	./scripts/sync-assets.sh
+
+assets-render:
+	./scripts/render-assets.sh
+
+build:
+	sudo ./scripts/build.sh
+
+clean:
+	sudo lb clean --purge || true
+	rm -rf build.log
+
+check:
+	@echo "== ficheiros Python"
+	@find . -name '*.py' -not -path './.scratch/*' -print0 | xargs -0 -n1 python3 -m py_compile
+	@echo "== YAML do Calamares"
+	@python3 -c "import glob,yaml; [yaml.safe_load(open(f)) for f in glob.glob('config/includes.chroot/etc/calamares/**/*', recursive=True) if f.endswith(('.desc','.conf'))]; print('yaml ok')"
+	@echo "== SVG"
+	@python3 -c "import glob,xml.dom.minidom; [xml.dom.minidom.parse(f) for f in glob.glob('branding/svg/*.svg')]; print('svg ok')"
+	@echo "== shell"
+	@for f in scripts/*.sh auto/config config/hooks/normal/*.hook.chroot config/hooks/normal/*.binary config/includes.chroot/usr/bin/chelbos-install config/includes.chroot/usr/lib/live/config/9990-chelbos; do bash -n "$$f" || exit 1; done; echo 'shell ok'
+	@echo "== listas de pacotes"
+	@if grep -h '^!' config/package-lists/*.list.chroot >/dev/null 2>&1; then \
+		echo "listas com exclusões não suportadas" >&2; exit 1; \
+	else echo 'listas ok'; fi
+
+test-iso:
+	@ISO=$$(ls -1t ./*.hybrid.iso 2>/dev/null | head -n1); \
+	if [ -z "$$ISO" ]; then echo "Sem ISO; corre make build" >&2; exit 1; fi; \
+	echo "A arrancar $$ISO (fecha a janela para sair)"; \
+	qemu-system-x86_64 -m 3072 -smp 2 -cdrom "$$ISO" -boot d -vga std

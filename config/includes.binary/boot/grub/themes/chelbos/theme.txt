@@ -1,0 +1,61 @@
+# Tema GRUB do ChelbOS 1.0 «Silves»
+
+title-text: ""
+desktop-image: "background.png"
+desktop-color: "#0B0F17"
+terminal-font: "Unicode Regular 16"
+
++ label {
+    left = 0
+    top = 13%
+    width = 100%
+    align = "center"
+    color = "#F2EDE4"
+    font = "Unicode Regular 26"
+    text = "ChelbOS 1.0 «Silves»"
+}
+
++ label {
+    left = 0
+    top = 19%
+    width = 100%
+    align = "center"
+    color = "#E8B04B"
+    font = "Unicode Regular 14"
+    text = "Feito no Algarve"
+}
+
++ boot_menu {
+    left = 18%
+    top = 34%
+    width = 64%
+    height = 42%
+    item_height = 46
+    item_padding = 12
+    item_spacing = 8
+    item_font = "Unicode Regular 16"
+    item_color = "#E8C79A"
+    selected_item_color = "#FFFFFF"
+    selected_item_font = "Unicode Regular 16"
+    selected_item_pixmap_style = "select_*.png"
+}
+
++ label {
+    left = 0
+    top = 84%
+    width = 100%
+    align = "center"
+    color = "#9AA1B5"
+    font = "Unicode Regular 14"
+    text = "Experimenta sem instalar · Instala quando quiseres"
+}
+
++ label {
+    left = 0
+    top = 92%
+    width = 100%
+    align = "center"
+    color = "#6F7688"
+    font = "Unicode Regular 12"
+    text = "ChelbOS 1.0 · Debian 13 · chelbos.org"
+}

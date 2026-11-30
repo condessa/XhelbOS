@@ -1,0 +1,14 @@
+ChelbOS 1.0 «Silves» — créditos
+================================
+
+Projeto, configuração, temas e arte vetorial: ChelbOS.
+Código: GPL-3.0-or-later.
+
+Fotografia do Castelo de Silves: fornecida pelo autor do projeto e tratada
+para os fundos do sistema. Confirma a licença antes de redistribuir.
+
+Base: Debian GNU/Linux 13 (trixie) — https://debian.org
+Cinnamon, Calamares, GRUB, Plymouth, LightDM, Papirus, Inter, Adwaita.
+
+Manual completo: /usr/share/doc/chelbos/manual/index.html
+Sítio do projeto: https://chelbos.org

@@ -1,0 +1,10 @@
+# Firmware para o hardware real (Wi-Fi, áudio, microcódigo)
+firmware-linux
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-brcm80211
+firmware-misc-nonfree
+firmware-sof-signed
+intel-microcode
+amd64-microcode

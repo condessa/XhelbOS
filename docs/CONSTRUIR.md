@@ -1,0 +1,143 @@
+# Construir e testar o ChelbOS
+
+Guia operacional para gerar a ISO, testá-la e resolver os problemas mais comuns.
+
+## 1. Preparar a máquina
+
+Requisitos: Debian 13 (trixie) com root, 15 GB livres, Internet.
+
+```bash
+sudo apt update
+sudo apt install live-build git qemu-system-x86
+```
+
+`live-build` traz o `debootstrap`. Para testar em UEFI, instala também
+`ovmf` (fornece o firmware `OVMF_CODE.fd`).
+
+## 2. Construir
+
+```bash
+cd chelbOS
+sudo ./scripts/build.sh
+```
+
+O script sincroniza a arte, corre `lb config` (que usa `auto/config`) e depois
+`lb build`, guardando o log em `build.log`.
+
+Resultado esperado:
+
+```
+live-image-amd64.hybrid.iso
+```
+
+Tempo típico: 20–40 minutos, dependendo da rede e do CPU. Tamanho esperado:
+2,2–2,8 GB.
+
+Para começar do zero:
+
+```bash
+sudo lb clean --purge
+sudo ./scripts/build.sh
+```
+
+## 3. Testar em QEMU
+
+```bash
+make test-iso
+```
+
+UEFI (com OVMF):
+
+```bash
+cp /usr/share/OVMF/OVMF_VARS.fd /tmp/OVMF_VARS.fd
+qemu-system-x86_64 -m 3072 -smp 2 \
+  -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE.fd \
+  -drive if=pflash,format=raw,file=/tmp/OVMF_VARS.fd \
+  -cdrom live-image-amd64.hybrid.iso -boot d
+```
+
+Lista de verificação:
+
+- [ ] Menu GRUB com tema, entradas em português e «Instalar o ChelbOS».
+- [ ] Plymouth com o castelo durante o arranque.
+- [ ] Login automático na sessão live (utilizador `chelbos`).
+- [ ] Barra em baixo: menu ao centro, janelas, relógio com data, ícones do sistema.
+- [ ] Wallpaper, ícones Papirus, letra Inter, janela de boas-vindas.
+- [ ] Rede (ethernet em QEMU; Wi-Fi em hardware real).
+- [ ] Firefox e LibreOffice abrem em português.
+- [ ] Calamares: instalar num disco virtual e reiniciar no sistema instalado.
+- [ ] No sistema instalado: sem pacotes `live-*`, sem Calamares, login do novo utilizador.
+
+## 4. Gravar para USB
+
+```bash
+lsblk                                   # identificar a pen (ex.: /dev/sdb)
+sudo dd if=live-image-amd64.hybrid.iso of=/dev/sdb bs=4M status=progress oflag=sync
+sync
+```
+
+`dd` apaga tudo na pen — confirma o dispositivo antes de correr.
+
+## 5. Problemas comuns
+
+### «You must be root to build»
+
+O `live-build` precisa de root. Usa `sudo ./scripts/build.sh`, não
+`sudo make build` duas vezes.
+
+### Conflito `grub-pc` / `grub-efi-amd64`
+
+Esses dois metapacotes conflituam no Debian. A imagem inclui apenas
+`grub-pc-bin` e `grub-efi-amd64-bin`, e o módulo `bootloader` do Calamares corre
+o `grub-install` diretamente. Não voltes a acrescentar `grub-pc` nem
+`grub-efi-amd64` às listas.
+
+### O build falha a instalar o GRUB no MBR
+
+O `config/preseed/chelbos.cfg` impede que os pós-instalação tentem escrever no
+disco da máquina de construção. Se ainda assim falhar, confirma que o ficheiro
+foi copiado para `config/preseed/` e volta a correr.
+
+### Falta firmware ou pacotes non-free
+
+`auto/config` já inclui `contrib` e `non-free-firmware` em
+`--archive-areas`. Se o teu espelho não tiver esses componentes, troca
+`ftp.pt.debian.org` por `deb.debian.org` em `auto/config`.
+
+### Sem espaço
+
+`lb clean --purge` apaga caches e árvores; depois repete. O build usa
+`cache/` na raiz do projeto.
+
+### O instalador falha a meio
+
+O registo fica em `/var/log/calamares.log` (sessão live) e em
+`~/.cache/calamares/`. Para testar o instalador sem reinstalar, corre
+`sudo calamares -d` num terminal.
+
+### Secure Boot
+
+A ISO não é assinada. Desativa o Secure Boot na BIOS ou usa a entrada de
+arranque do firmware para a pen. O sistema instalado arranca em modo legado ou
+UEFI sem Secure Boot.
+
+## 6. Regenerar a arte
+
+Só é necessário ao alterar o logótipo, a fotografia ou o texto da marca:
+
+```bash
+sudo apt install librsvg2-bin python3-pil python3-numpy fonts-inter
+python3 branding/photo.py        # fotografia → branding/ready
+./scripts/render-assets.sh       # SVG → PNG + sincronização
+```
+
+A arte final está versionada em `branding/ready/` e `branding/png/`, para que a
+construção da ISO não dependa destas ferramentas.
+
+## 7. Publicar
+
+1. `make check` sem erros.
+2. Build limpo (`lb clean --purge`) e arranque em BIOS e UEFI.
+3. Confirmar que a ISO não contém `.scratch/`, chaves, históricos ou o
+   `branding/source/` fora do sítio.
+4. Publicar a ISO, o SHA256 e as notas de lançamento.

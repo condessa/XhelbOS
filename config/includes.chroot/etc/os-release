@@ -1,0 +1,12 @@
+PRETTY_NAME="ChelbOS 1.0 (Silves)"
+NAME="ChelbOS"
+VERSION_ID="1.0"
+VERSION="1.0 (Silves)"
+VERSION_CODENAME=silves
+ID=chelbos
+ID_LIKE=debian
+ANSI_COLOR="1;31"
+HOME_URL="https://chelbos.org/"
+SUPPORT_URL="https://chelbos.org/ajuda/"
+BUG_REPORT_URL="https://chelbos.org/issues/"
+DEBIAN_CODENAME=trixie

@@ -1,0 +1,110 @@
+# ChelbOS 1.0 «Silves»
+
+Uma distribuição Linux própria, baseada no **Debian 13 (trixie)**, pensada para
+quem chega do Windows 11: ambiente **Cinnamon** com a barra em baixo e o menu ao
+centro, poucos programas mas os essenciais, instalador gráfico e uma identidade
+inspirada no **Castelo de Silves**, no Algarve.
+
+![Wallpaper do ChelbOS](branding/ready/wallpaper/chelbos-silves-noite.jpg)
+
+## O que traz
+
+| Área | Incluído |
+|---|---|
+| Base | Debian 13.8 trixie, apenas `main contrib non-free-firmware` |
+| Ambiente | Cinnamon 6.4, painel inferior centrado, tema Chelb, ícones Papirus, letra Inter |
+| Navegação | Firefox ESR (pt-PT) |
+| Escritório | LibreOffice Writer, Calc, Impress e Draw; Carlito/Caladea (compatíveis com Office); dicionários pt-PT |
+| Correio | Thunderbird (pt-PT) |
+| Multimédia | VLC, codecs GStreamer e `libavcodec-extra`, visualizador de PDF (Evince), imagens (EOG) |
+| Sistema | Nemo, terminal, gedit, calculadora, monitor do sistema, gestor de discos, captura de ecrã |
+| Software | GNOME Software com Flathub, Synaptic, GDebi, atualizações automáticas, fwupd |
+| Hardware | firmware Wi-Fi (Intel, Realtek, Atheros, Broadcom), microcódigo Intel/AMD, Bluetooth, impressão, digitalização |
+| Instalação | Calamares 3.3 com marca ChelbOS, em português, instalação ao lado / disco inteiro / manual |
+| Arranque | GRUB temático, Plymouth com o castelo, login LightDM/Slick Greeter |
+
+O conjunto é intencionalmente enxuto: não traz jogos, IDE, servidores nem suítes
+extra. Tudo isso fica a um clique no *Software*.
+
+## Requisitos para construir
+
+- Uma máquina (ou contentor com privilégios) **Debian 13** com root.
+- `live-build` (`apt install live-build`), ~15 GB livres e Internet.
+- Não é possível construir a ISO dentro de um contentor sem root/`CAP_SYS_ADMIN`;
+  esta máquina de desenvolvimento não tem `sudo`, por isso o build tem de correr
+  no teu sistema.
+
+## Construir
+
+```bash
+git clone <este-repositório> chelbOS && cd chelbOS
+sudo apt install live-build
+sudo ./scripts/build.sh        # ou: make build
+```
+
+No fim é impresso o caminho, o tamanho e o SHA256 de
+`live-image-amd64.hybrid.iso` (esperado: ~2,5 GB).
+
+## Testar
+
+```bash
+make test-iso                  # arranca em QEMU (BIOS)
+```
+
+Para gravar numa pen USB (substitui o conteúdo da pen):
+
+```bash
+sudo dd if=live-image-amd64.hybrid.iso of=/dev/sdX bs=4M status=progress oflag=sync
+```
+
+## Estrutura
+
+```
+auto/config                    parâmetros do live-build (fonte de verdade)
+config/package-lists/          listas de pacotes por área
+config/preseed/                debconf (evita instalar o GRUB no MBR ao construir)
+config/hooks/                  configuração e limpeza do chroot + hook binário do GRUB
+config/includes.chroot/        /etc, tema, Calamares, aplicações ChelbOS, manual
+config/includes.binary/        tema GRUB na ISO
+branding/art.py                logótipo e ícones (SVG)
+branding/photo.py              tratamento da fotografia do castelo
+branding/ready/                arte final pré-renderizada (versionada)
+scripts/                       build, sincronização e rasterização
+docs/                          desenho, guia de construção e créditos
+```
+
+## Personalizar
+
+- **Programas:** edita `config/package-lists/*.list.chroot`.
+- **Aspeto:** `config/includes.chroot/usr/share/chelbos/theme-overrides.css`,
+  `config/includes.chroot/usr/share/glib-2.0/schemas/90_chelbos.gschema.override`
+  e as imagens em `branding/ready/`.
+- **Versão e nome:** `auto/config`, `config/includes.chroot/etc/os-release`,
+  `config/includes.chroot/etc/calamares/branding/chelbos/branding.desc`.
+- **Arte:** altera `branding/art.py` / `branding/photo.py` e corre
+  `./scripts/render-assets.sh` (precisa de `librsvg2-bin`, Pillow e numpy).
+
+## Estado desta versão
+
+Validado:
+
+- Resolução de dependências com `apt` e estado vazio: 159 pacotes diretos,
+  **1337 pacotes** resolvidos sem conflitos, com `Recommends` desligado.
+- Sintaxe de todo o YAML do Calamares, dos SVG, dos scripts shell e do Python.
+- Configuração do live-build de acordo com as opções de `lb config` 20250505.
+
+Ainda por validar (requer root e hardware/VM):
+
+- Construção real da ISO e arranque em BIOS e UEFI.
+- Instalação completa com Calamares e reinício no sistema instalado.
+- Wi-Fi, som, impressão e Bluetooth em hardware real.
+
+O guia em [docs/CONSTRUIR.md](docs/CONSTRUIR.md) tem a lista de verificação
+completa e a resolução de problemas.
+
+## Créditos e licença
+
+- Projeto e arte: ChelbOS. Código sob GPL-3.0-or-later; ver [LICENSE](LICENSE).
+- Fotografia do Castelo de Silves: fornecida pelo autor do projeto — ver
+  [docs/CREDITOS.md](docs/CREDITOS.md) antes de redistribuir.
+- Base: Debian GNU/Linux 13 (trixie), Cinnamon 6.4, Calamares 3.3.

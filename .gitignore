@@ -3,3 +3,12 @@ build/
 *.iso
 *.squashfs
 cache/
+__pycache__/
+*.pyc
+
+# Artefactos de construção
+*.iso
+*.squashfs
+build/
+cache/
+build.log
