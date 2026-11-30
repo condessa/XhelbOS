@@ -1,8 +1,0 @@
-[Plymouth Theme]
-Name=ChelbOS
-Description=Tema de arranque do ChelbOS (Castelo de Silves)
-ModuleName=script
-
-[script]
-ImageDir=/usr/share/plymouth/themes/chelbos
-ScriptFile=/usr/share/plymouth/themes/chelbos/chelbos.script

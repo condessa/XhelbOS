@@ -1,0 +1,36 @@
+[org.cinnamon]
+enabled-applets=['panel1:center:0:menu@cinnamon.org', 'panel1:center:1:grouped-window-list@cinnamon.org', 'panel1:right:0:systray@cinnamon.org', 'panel1:right:1:network@cinnamon.org', 'panel1:right:2:sound@cinnamon.org', 'panel1:right:3:power@cinnamon.org', 'panel1:right:4:calendar@cinnamon.org', 'panel1:right:5:show-desktop@cinnamon.org']
+panels-enabled=['1:0:bottom']
+panels-autohide=['1:false']
+panels-height=['1:44']
+panel-zone-icon-sizes='[{"panelId":1,"left":22,"center":27,"right":22}]'
+panel-zone-text-sizes='[{"panelId":1,"left":10.5,"center":10.5,"right":10.5}]'
+desktop-effects=true
+desktop-effects-change-size=true
+
+[org.cinnamon.theme]
+name='Xhelb'
+
+[org.cinnamon.desktop.interface]
+font-name='Inter 10.5'
+gtk-theme='Adwaita-dark'
+icon-theme='Papirus-Dark'
+cursor-theme='Adwaita'
+cursor-size=24
+clock-use-24h=true
+clock-show-date=true
+
+[org.cinnamon.desktop.wm.preferences]
+titlebar-font='Inter SemiBold 10.5'
+button-layout=':minimize,maximize,close'
+action-double-click-titlebar='toggle-maximize'
+action-middle-click-titlebar='lower'
+
+[org.cinnamon.desktop.background]
+picture-uri='file:///usr/share/backgrounds/xhelbos/xhelbos-silves-noite.jpg'
+picture-options='zoom'
+primary-color='#0C111C'
+secondary-color='#141B2B'
+
+[org.cinnamon.desktop.screensaver]
+lock-delay=uint32 0

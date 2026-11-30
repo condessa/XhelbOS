@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=XhelbOS
+Description=Tema de arranque do XhelbOS (Castelo de Silves)
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/xhelbos
+ScriptFile=/usr/share/plymouth/themes/xhelbos/xhelbos.script

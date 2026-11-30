@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual do XhelbOS 12.26 «Silves»</title>
+<style>
+  :root {
+    --noite: #0c111c; --painel: #141b2b; --texto: #f2ede4;
+    --areia: #e8c79a; --ouro: #e8b04b; --terra: #c4552d; --azul: #2e6f95;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--noite); color: var(--texto);
+    font-family: "Inter", "Noto Sans", "DejaVu Sans", sans-serif;
+    line-height: 1.65; font-size: 16px;
+  }
+  header {
+    padding: 56px 24px 40px; text-align: center;
+    background: linear-gradient(180deg, #1b2740, var(--noite));
+    border-bottom: 1px solid #26304a;
+  }
+  header h1 { margin: 0 0 6px; font-size: 34px; letter-spacing: -0.5px; }
+  header p { margin: 0; color: var(--areia); }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 24px 80px; }
+  nav {
+    background: var(--painel); border: 1px solid #232b3e; border-radius: 14px;
+    padding: 16px 20px; margin-bottom: 36px;
+  }
+  nav ol { margin: 8px 0 0; padding-left: 22px; columns: 2; }
+  nav a, a { color: var(--ouro); text-decoration: none; }
+  nav a:hover, a:hover { text-decoration: underline; }
+  h2 {
+    margin-top: 48px; padding-bottom: 8px; font-size: 24px;
+    border-bottom: 1px solid #26304a;
+  }
+  h3 { margin-top: 28px; font-size: 18px; color: var(--areia); }
+  code, kbd {
+    background: #1d2433; border: 1px solid #2c3549; border-radius: 6px;
+    padding: 1px 6px; font-family: "DejaVu Sans Mono", monospace; font-size: 14px;
+  }
+  .card {
+    background: var(--painel); border: 1px solid #232b3e; border-radius: 14px;
+    padding: 18px 22px; margin: 18px 0;
+  }
+  .nota { border-left: 3px solid var(--azul); }
+  .aviso { border-left: 3px solid var(--terra); }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #26304a; }
+  th { color: var(--areia); font-weight: 600; }
+  footer {
+    border-top: 1px solid #26304a; color: #8b92a6;
+    padding: 24px; text-align: center; font-size: 14px;
+  }
+  @media (max-width: 640px) { nav ol { columns: 1; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Manual do XhelbOS</h1>
+  <p>Versão 12.26 «Silves» · base Debian 13 · feito no Algarve</p>
+</header>
+<main>
+
+<nav>
+  <strong>Neste manual</strong>
+  <ol>
+    <li><a href="#primeiros-passos">Primeiros passos</a></li>
+    <li><a href="#instalar">Instalar o XhelbOS</a></li>
+    <li><a href="#programas">Instalar e atualizar programas</a></li>
+    <li><a href="#escritorio">Escritório e documentos</a></li>
+    <li><a href="#multimedia">Multimédia e internet</a></li>
+    <li><a href="#atalhos">Atalhos de teclado</a></li>
+    <li><a href="#perifericos">Wi-Fi, Bluetooth e impressoras</a></li>
+    <li><a href="#problemas">Problemas comuns</a></li>
+    <li><a href="#seguranca">Segurança e cópias de segurança</a></li>
+    <li><a href="#sobre">Sobre o projeto</a></li>
+  </ol>
+</nav>
+
+<h2 id="primeiros-passos">1. Primeiros passos</h2>
+<p>O XhelbOS arranca num ambiente <strong>Cinnamon</strong> com a barra em baixo.
+Ao centro estão o menu e as janelas abertas; à direita, a rede, o som, a
+bateria e o relógio. À esquerda, nada — o espaço é teu.</p>
+<ul>
+  <li><strong>Rede:</strong> clica no ícone de rede na barra, escolhe a tua
+      Wi-Fi e introduz a palavra-passe.</li>
+  <li><strong>Atualizações:</strong> o sistema instala automaticamente as
+      atualizações de segurança. Para verificar manualmente, abre
+      <em>Software</em> → <em>Atualizações</em>.</li>
+  <li><strong>Pastas:</strong> Documentos, Imagens, Música, Vídeos e
+      Transferências já estão criadas na tua pasta pessoal.</li>
+  <li><strong>Sessão live:</strong> tudo o que fizeres é temporário até
+      instalares. Nada é guardado no disco. A janela de boas-vindas só existe
+      aqui; no sistema instalado arrancas diretamente para o ambiente de
+      trabalho (ou para o ecrã de login, se o autologin estiver desligado).</li>
+</ul>
+
+<h3>Credenciais</h3>
+<div class="card nota">
+  <p><strong>Sessão live:</strong> utilizador <code>xhelbos</code>, palavra-passe
+  <code>live</code>. O sistema entra automaticamente; a palavra-passe só é pedida
+  se bloqueares o ecrã. O <code>sudo</code> não pede palavra-passe.</p>
+  <p><strong>Instalador:</strong> não há conta por defeito — é aí que crias o teu
+  utilizador e a tua palavra-passe. O <em>nome de utilizador</em> tem de ser todo
+  em minúsculas, sem espaços nem acentos (ex.: <code>usuarioteste</code>); o
+  <em>nome completo</em> pode ter maiúsculas (<code>UsuarioTeste</code>). O
+  <code>root</code> fica sem palavra-passe ativa; usa <code>sudo</code>.</p>
+  <p><strong>Sistema instalado:</strong> as credenciais que escolheste no
+  instalador. Por omissão podes usar a palavra-passe que quiseres: se for fraca
+  (curta, palavra comum ou igual ao nome de utilizador) o instalador mostra um
+  aviso, mas deixa continuar. Para exigir palavras-passe fortes, marca
+  «Exigir palavra-passe forte».</p>
+</div>
+
+<h2 id="instalar">2. Instalar o XhelbOS</h2>
+<div class="card nota">
+  <p>Na sessão live, abre <strong>Instalar o XhelbOS</strong> (no ambiente de
+  trabalho ou na janela de boas-vindas). O instalador é gráfico e guia-te em
+  português: língua, teclado, disco, utilizador e resumo.</p>
+</div>
+<p>Precisas de pelo menos <strong>15 GB</strong> livres e de uma pen USB de
+4 GB ou mais para criar o meio de instalação. Podes instalar ao lado de outro
+sistema (arranque duplo), substituir o disco inteiro ou escolher as partições
+manualmente.</p>
+<div class="card aviso">
+  <p><strong>Antes de instalar:</strong> faz cópia de segurança dos ficheiros
+  importantes. A instalação pode apagar o disco escolhido.</p>
+</div>
+
+<h2 id="programas">3. Instalar e atualizar programas</h2>
+<h3>Software (recomendado)</h3>
+<p>Abre <em>Software</em> no menu: pesquisa, instala e atualiza aplicações dos
+repositórios <strong>Debian</strong> e do <strong>Flathub</strong>. As Flatpak
+ficam isoladas do sistema — ideais para experimentar.</p>
+<h3>Synaptic (avançado)</h3>
+<p>Para os pacotes clássicos do Debian, abre <em>Synaptic</em>. É a forma
+tradicional e continua a funcionar muito bem.</p>
+<h3>Um único ficheiro .deb</h3>
+<p>Descarrega o ficheiro e abre-o com <em>GDebi</em>; ele resolve as
+dependências por ti.</p>
+
+<h2 id="escritorio">4. Escritório e documentos</h2>
+<ul>
+  <li><strong>LibreOffice Writer, Calc, Impress e Draw</strong> — documentos de
+      texto, folhas de cálculo, apresentações e desenho/PDF.</li>
+  <li>Os tipos de letra <strong>Carlito</strong> e <strong>Caladea</strong> são
+      compatíveis com Calibri e Cambria, para que os documentos do Microsoft
+      Office mantenham o aspeto.</li>
+  <li><strong>Correio:</strong> Thunderbird, já em português.</li>
+  <li><strong>PDF:</strong> abre com o visualizador de documentos; para editar,
+      usa o LibreOffice Draw.</li>
+</ul>
+
+<h2 id="multimedia">5. Multimédia e internet</h2>
+<ul>
+  <li><strong>Firefox</strong> com os codecs necessários para vídeo e áudio.</li>
+  <li><strong>VLC</strong> para ver e ouvir praticamente qualquer ficheiro.</li>
+  <li><strong>Arquivos:</strong> clica com o botão direito num zip/tar e
+      escolhe <em>Extrair aqui</em>.</li>
+  <li><strong>Captura de ecrã:</strong> tecla <kbd>Print Screen</kbd>.</li>
+</ul>
+
+<h2 id="atalhos">6. Atalhos de teclado</h2>
+<table>
+  <tr><th>Atalho</th><th>O que faz</th></tr>
+  <tr><td><kbd>Super</kbd></td><td>Abre o menu de aplicações</td></tr>
+  <tr><td><kbd>Super</kbd> + <kbd>E</kbd></td><td>Abre a pasta pessoal</td></tr>
+  <tr><td><kbd>Super</kbd> + <kbd>L</kbd></td><td>Bloqueia o ecrã</td></tr>
+  <tr><td><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd></td><td>Abre o terminal</td></tr>
+  <tr><td><kbd>Alt</kbd> + <kbd>Tab</kbd></td><td>Alterna entre janelas</td></tr>
+  <tr><td><kbd>Super</kbd> + <kbd>Seta</kbd></td><td>Encosta a janela ao lado</td></tr>
+  <tr><td><kbd>Print Screen</kbd></td><td>Captura de ecrã</td></tr>
+</table>
+<p>Podes mudar tudo em <em>Menu → Preferências → Teclado → Atalhos</em>.</p>
+
+<h2 id="perifericos">7. Wi-Fi, Bluetooth e impressoras</h2>
+<ul>
+  <li><strong>Wi-Fi:</strong> os firmwares mais comuns (Intel, Realtek, Atheros,
+      Broadcom) já vêm incluídos. Se a tua placa não aparecer, abre o
+      <em>Software</em> e procura atualizações de firmware.</li>
+  <li><strong>Bluetooth:</strong> ícone na barra ou <em>BlueMan</em> no menu.</li>
+  <li><strong>Impressoras:</strong> <em>Menu → Preferências → Impressoras</em>.
+      A maioria das impressoras modernas é detetada automaticamente (sem
+      drivers).</li>
+  <li><strong>Digitalização:</strong> <em>Digitalizador simples</em>.</li>
+</ul>
+
+<h2 id="problemas">8. Problemas comuns</h2>
+<h3>O ecrã fica preto ou com gráficos estranhos</h3>
+<p>No menu de arranque escolhe <strong>modo de compatibilidade</strong>. Isso
+desativa a aceleração gráfica durante o arranque.</p>
+<h3>O computador não arranca a pen USB</h3>
+<p>Entra na BIOS/UEFI e ativa o arranque USB. Em computadores com
+<strong>Secure Boot</strong>, desativa-o temporariamente na BIOS — a imagem do
+XhelbOS não é assinada.</p>
+<h3>Esqueci-me da palavra-passe</h3>
+<p>Arranca de novo pela pen USB, abre um terminal e monta a partição do sistema
+instalado. Depois define uma nova palavra-passe:</p>
+<pre><code>sudo mount /dev/sdaX /mnt
+sudo chroot /mnt passwd o-teu-utilizador
+reboot</code></pre>
+
+<h3>Sem som</h3>
+<p>Verifica o ícone do som na barra, o dispositivo de saída em
+<em>Preferências → Som</em> e, nos portáteis, a tecla de silêncio.</p>
+<h3>O sistema está lento</h3>
+<p>Abre <em>Monitor do sistema</em> e vê o que consome CPU ou memória.
+Fecha aplicações que não usas e reinicia.</p>
+
+<h2 id="seguranca">9. Segurança e cópias de segurança</h2>
+<ul>
+  <li>As atualizações de segurança são instaladas automaticamente.</li>
+  <li><strong>Firewall:</strong> <em>Configuração da firewall</em> (gufw).
+      Não está ativa por omissão para não bloquear nada inesperadamente.</li>
+  <li><strong>Cópias de segurança:</strong> <em>Timeshift</em> cria pontos de
+      restauro do sistema. Para os ficheiros pessoais, copia regularmente a
+      pasta pessoal para um disco externo.</li>
+</ul>
+
+<h2 id="sobre">10. Sobre o projeto</h2>
+<p>O XhelbOS é uma distribuição independente baseada no <strong>Debian 13
+(trixie)</strong>, com o ambiente Cinnamon e um conjunto de aplicações
+escolhido para quem chega do Windows. O nome vem de Xhelb, e a identidade
+visual é inspirada no <strong>Castelo de Silves</strong>, no Algarve.</p>
+<ul>
+  <li>Versão 12.26, nome de código «Silves».</li>
+  <li>Base: Debian 13.8, Cinnamon 6.4, Calamares 3.3.</li>
+  <li>Licença do software: a do Debian (maioritariamente GPL e afins).</li>
+  <li>Arte e identidade: originais do projeto XhelbOS.</li>
+  <li>Fotografia do Castelo de Silves: arquivo do projeto.</li>
+</ul>
+<p>Dúvidas, erros e sugestões: <a href="https://xhelbos.org">xhelbos.org</a>.</p>
+
+</main>
+<footer>XhelbOS 12.26 «Silves» · Feito no Algarve. Pronto para o dia a dia.</footer>
+</body>
+</html>

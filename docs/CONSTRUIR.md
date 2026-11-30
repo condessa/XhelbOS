@@ -1,4 +1,4 @@
-# Construir e testar o ChelbOS
+# Construir e testar o XhelbOS
 
 Guia operacional para gerar a ISO, testá-la e resolver os problemas mais comuns.
 
@@ -27,10 +27,10 @@ O script sincroniza a arte, corre `lb config` (que usa `auto/config`) e depois
 Resultado esperado:
 
 ```
-ChelbOS-01-26-Desktop-amd64.iso
+XhelbOS-12.26-Desktop-amd64.iso
 ```
 
-O live-build gera `ChelbOS-01-26-Desktop-amd64.hybrid.iso` (o `.hybrid` indica
+O live-build gera `XhelbOS-12.26-Desktop-amd64.hybrid.iso` (o `.hybrid` indica
 imagem híbrida BIOS+UEFI); o script remove o sufixo e cria o `.sha256`.
 
 Tempo típico: 20–40 minutos, dependendo da rede e do CPU. Tamanho esperado:
@@ -56,14 +56,14 @@ cp /usr/share/OVMF/OVMF_VARS.fd /tmp/OVMF_VARS.fd
 qemu-system-x86_64 -m 3072 -smp 2 \
   -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE.fd \
   -drive if=pflash,format=raw,file=/tmp/OVMF_VARS.fd \
-  -cdrom ChelbOS-01-26-Desktop-amd64.iso -boot d
+  -cdrom XhelbOS-12.26-Desktop-amd64.iso -boot d
 ```
 
 Lista de verificação:
 
-- [ ] Menu GRUB com tema, entradas em português e «Instalar o ChelbOS».
+- [ ] Menu GRUB com tema, entradas em português e «Instalar o XhelbOS».
 - [ ] Plymouth com o castelo durante o arranque.
-- [ ] Login automático na sessão live (utilizador `chelbos`).
+- [ ] Login automático na sessão live (utilizador `xhelbos`).
 - [ ] Barra em baixo: menu ao centro, janelas, relógio com data, ícones do sistema.
 - [ ] Wallpaper, ícones Papirus, letra Inter, janela de boas-vindas.
 - [ ] Rede (ethernet em QEMU; Wi-Fi em hardware real).
@@ -112,7 +112,7 @@ sudo lb clean --purge
 sudo ./scripts/build.sh
 ```
 
-### A sessão live pede login e `chelbos`/`live` não funciona
+### A sessão live pede login e `xhelbos`/`live` não funciona
 
 Falta o pacote **`user-setup`**: ele é apenas *Recommends* do `live-config` e o
 projeto usa `--apt-recommends false`. Sem ele, o `live-config` não cria o
@@ -128,7 +128,7 @@ reconstrói a ISO depois de garantir que o ficheiro está presente.
 
 ### O build falha a instalar o GRUB no MBR
 
-O `config/preseed/chelbos.cfg` impede que os pós-instalação tentem escrever no
+O `config/preseed/xhelbos.cfg` impede que os pós-instalação tentem escrever no
 disco da máquina de construção. Se ainda assim falhar, confirma que o ficheiro
 foi copiado para `config/preseed/` e volta a correr.
 

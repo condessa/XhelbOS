@@ -2,15 +2,15 @@
 
 ## Projeto
 
-- **ChelbOS** — nome, conceito, configuração do sistema, temas, scripts e arte
-  vetorial: projeto ChelbOS (Herculano).
+- **XhelbOS** — nome, conceito, configuração do sistema, temas, scripts e arte
+  vetorial: projeto XhelbOS (Herculano).
 - Código e configuração deste repositório: GPL-3.0-or-later (ver `LICENSE`).
 
 ## Fotografia
 
 - **Castelo de Silves** — fotografia fornecida pelo autor do projeto
   (`branding/source/castelo_silves.jpeg`, 640×426).
-  Foi tratada para os fundos do ChelbOS (crepúsculo, amanhecer, GRUB, Plymouth e
+  Foi tratada para os fundos do XhelbOS (crepúsculo, amanhecer, GRUB, Plymouth e
   ecrã de login).
   **Antes de uma distribuição pública, confirma a licença de redistribuição da
   fotografia e mantém este crédito.** Se não houver licença clara, substitui-a
@@ -27,8 +27,8 @@
 - **Adwaita** (tema GTK e cursores) — LGPL-3.0.
 - **LibreOffice**, **Firefox**, **Thunderbird**, **VLC** — MPL-2.0 / GPL / LGPL.
 
-## Tema Chelb
+## Tema Xhelb
 
 O tema Cinnamon é derivado do tema predefinido do Cinnamon (GPL-2.0+) com
 alterações de cor e de painel deste projeto. As imagens de seleção do GRUB e os
-ícones ChelbOS são originais.
+ícones XhelbOS são originais.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gera as imagens 9-slice de seleção do tema GRUB do ChelbOS."""
+"""Gera as imagens 9-slice de seleção do tema GRUB do XhelbOS."""
 
 from pathlib import Path
 

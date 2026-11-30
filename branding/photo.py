@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Deriva a arte fotográfica do ChelbOS a partir da fotografia do Castelo de
+Deriva a arte fotográfica do XhelbOS a partir da fotografia do Castelo de
 Silves fornecida pelo projeto.
 
 As imagens finais são pré-renderizadas para branding/ready/ e versionadas no
@@ -165,9 +165,9 @@ def dark_backdrop(path: Path, size: tuple[int, int], *, blur: float, dark: float
 
 
 def logo(size: int) -> Image.Image:
-    p = ROOT / "png" / "chelbos-symbol.png"
+    p = ROOT / "png" / "xhelbos-symbol.png"
     if not p.exists():
-        p = ROOT / "svg" / "chelbos-symbol.svg"
+        p = ROOT / "svg" / "xhelbos-symbol.svg"
     im = Image.open(p).convert("RGBA")
     return im.resize((size, size), Image.LANCZOS)
 
@@ -193,10 +193,10 @@ def welcome(path: Path, size: tuple[int, int]) -> None:
     f1 = font("SemiBold", int(h * 0.115))
     f2 = font("Regular", int(h * 0.040))
     f3 = font("Regular", int(h * 0.030))
-    d.text((x, int(h * 0.16)), "Chelb", font=f1, fill=TEXTO)
-    cw = d.textlength("Chelb", font=f1)
+    d.text((x, int(h * 0.16)), "Xhelb", font=f1, fill=TEXTO)
+    cw = d.textlength("Xhelb", font=f1)
     d.text((x + cw, int(h * 0.16)), "OS", font=f1, fill=OURO)
-    d.text((x, int(h * 0.30)), "1.0 «Silves»", font=f2, fill=AREIA)
+    d.text((x, int(h * 0.30)), "12.26 «Silves»", font=f2, fill=AREIA)
     d.text((int(w * 0.07), int(h * 0.58)), "Bem-vindo ao teu novo computador.", font=f2, fill=TEXTO)
     d.text((int(w * 0.07), int(h * 0.66)), "Feito no Algarve. Pronto para o dia a dia.", font=f3, fill=AREIA)
     canvas.convert("RGB").save(path, "PNG", optimize=True)
@@ -211,10 +211,8 @@ def slide(path: Path, size: tuple[int, int], title: str, subtitle: str,
     canvas = Image.alpha_composite(canvas, radial(size, (0.85, 0.2), 0.45, tint, 0.22))
     d = ImageDraw.Draw(canvas)
     d.rectangle([0, 0, 10, h], fill=tint)
-    f1 = font("SemiBold", int(h * 0.075))
-    f2 = font("Regular", int(h * 0.040))
-    d.text((int(w * 0.06), int(h * 0.44)), title, font=f1, fill=TEXTO)
-    d.text((int(w * 0.06), int(h * 0.56)), subtitle, font=f2, fill=AREIA)
+    # O texto dos diapositivos é desenhado pelo QML do Calamares; a imagem
+    # serve de fundo para garantir legibilidade mesmo sem tipos de letra.
     canvas.convert("RGB").save(path, "PNG", optimize=True)
 
 
@@ -222,8 +220,8 @@ def main() -> None:
     READY.mkdir(parents=True, exist_ok=True)
     (READY / "wallpaper").mkdir(exist_ok=True)
 
-    wallpaper(READY / "wallpaper" / "chelbos-silves-noite.jpg", (2560, 1440), light=False)
-    wallpaper(READY / "wallpaper" / "chelbos-silves-amanhecer.jpg", (2560, 1440), light=True)
+    wallpaper(READY / "wallpaper" / "xhelbos-silves-noite.jpg", (2560, 1440), light=False)
+    wallpaper(READY / "wallpaper" / "xhelbos-silves-amanhecer.jpg", (2560, 1440), light=True)
     lightdm(READY / "lightdm.jpg", (1920, 1080))
     dark_backdrop(READY / "grub-background.png", (1920, 1080), blur=7.0, dark=0.55)
     dark_backdrop(READY / "plymouth-background.png", (1920, 1080), blur=11.0, dark=0.45)

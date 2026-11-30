@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rasteriza os SVG do ChelbOS e regenera a arte fotográfica (opcional).
+# Rasteriza os SVG do XhelbOS e regenera a arte fotográfica (opcional).
 # Só é necessário para alterar a identidade visual; a arte final já está
 # versionada em branding/png e branding/ready.
 set -euo pipefail
@@ -19,12 +19,12 @@ fi
 echo "==> A rasterizar logótipos"
 mkdir -p branding/png
 for size in 16 24 32 48 64 128 256 512; do
-	"$RSVG" -w "$size" -h "$size" branding/svg/chelbos-symbol.svg \
-		-o "branding/png/chelbos-logo-${size}.png"
+	"$RSVG" -w "$size" -h "$size" branding/svg/xhelbos-symbol.svg \
+		-o "branding/png/xhelbos-logo-${size}.png"
 done
-"$RSVG" branding/svg/chelbos-logo-horizontal.svg \
-	-o branding/png/chelbos-logo-horizontal.png
-"$RSVG" -w 256 -h 256 branding/svg/chelbos-symbol.svg -o branding/png/chelbos-logo-256.png
+"$RSVG" branding/svg/xhelbos-logo-horizontal.svg \
+	-o branding/png/xhelbos-logo-horizontal.png
+"$RSVG" -w 256 -h 256 branding/svg/xhelbos-symbol.svg -o branding/png/xhelbos-logo-256.png
 
 echo "==> A gerar imagens 9-slice do menu GRUB"
 python3 branding/grub_theme.py

@@ -1,18 +1,18 @@
-# ChelbOS 1.0 «Silves»
+# XhelbOS 12.26 «Silves»
 
 Uma distribuição Linux própria, baseada no **Debian 13 (trixie)**, pensada para
 quem chega do Windows 11: ambiente **Cinnamon** com a barra em baixo e o menu ao
 centro, poucos programas mas os essenciais, instalador gráfico e uma identidade
 inspirada no **Castelo de Silves**, no Algarve.
 
-![Wallpaper do ChelbOS](branding/ready/wallpaper/chelbos-silves-noite.jpg)
+![Wallpaper do XhelbOS](branding/ready/wallpaper/xhelbos-silves-noite.jpg)
 
 ## O que traz
 
 | Área | Incluído |
 |---|---|
 | Base | Debian 13.8 trixie, apenas `main contrib non-free-firmware` |
-| Ambiente | Cinnamon 6.4, painel inferior centrado, tema Chelb, ícones Papirus, letra Inter |
+| Ambiente | Cinnamon 6.4, painel inferior centrado, tema Xhelb, ícones Papirus, letra Inter |
 | Navegação | Firefox ESR (pt-PT) |
 | Escritório | LibreOffice Writer, Calc, Impress e Draw; Carlito/Caladea (compatíveis com Office); dicionários pt-PT |
 | Correio | Thunderbird (pt-PT) |
@@ -20,7 +20,7 @@ inspirada no **Castelo de Silves**, no Algarve.
 | Sistema | Nemo, terminal, gedit, calculadora, monitor do sistema, gestor de discos, captura de ecrã |
 | Software | GNOME Software com repositórios Debian (PackageKit) e Flathub, Synaptic, GDebi, atualizações automáticas, fwupd |
 | Hardware | firmware Wi-Fi (Intel, Realtek, Atheros, Broadcom), microcódigo Intel/AMD, Bluetooth, impressão, digitalização |
-| Instalação | Calamares 3.3 com marca ChelbOS, em português, instalação ao lado / disco inteiro / manual |
+| Instalação | Calamares 3.3 com marca XhelbOS, em português, instalação ao lado / disco inteiro / manual |
 | Arranque | GRUB temático, Plymouth com o castelo, login LightDM/Slick Greeter |
 
 O conjunto é intencionalmente enxuto: não traz jogos, IDE, servidores nem suítes
@@ -30,12 +30,16 @@ extra. Tudo isso fica a um clique no *Software*.
 
 | Onde | Utilizador | Palavra-passe |
 |---|---|---|
-| Sessão live (antes de instalar) | `chelbos` | `live` (entra automaticamente) |
+| Sessão live (antes de instalar) | `xhelbos` | `live` (entra automaticamente) |
 | Instalador Calamares | — | não há por defeito: crias a tua conta |
 | Sistema instalado | o que escolheste no instalador | a que definiste no instalador |
 
 Na sessão live o `sudo` não pede palavra-passe. No sistema instalado, o `root`
 não tem palavra-passe ativa: usa `sudo` com a conta que criaste.
+
+O sistema instalado **não** mostra a janela de boas-vindas nem o atalho
+«Instalar o XhelbOS» — isso existe apenas na sessão live. Depois de instalar,
+entra diretamente no ambiente de trabalho (autologin) ou no ecrã de login.
 
 Por omissão o instalador **avisa** se a palavra-passe for fraca (palavra de
 dicionário, curta, igual ao nome de utilizador), mas deixa continuar. Quem quiser
@@ -59,7 +63,7 @@ sudo ./scripts/build.sh        # ou: make build
 ```
 
 No fim é impresso o caminho, o tamanho e o SHA256 de
-`ChelbOS-01-26-Desktop-amd64.iso` (esperado: ~2,5 GB).
+`XhelbOS-12.26-Desktop-amd64.iso` (esperado: ~2,5 GB).
 O nome vem de `--image-name` em `auto/config`; o `build.sh` remove o sufixo
 `.hybrid` que o live-build acrescenta.
 
@@ -82,7 +86,7 @@ auto/config                    parâmetros do live-build (fonte de verdade)
 config/package-lists/          listas de pacotes por área
 config/preseed/                debconf (evita instalar o GRUB no MBR ao construir)
 config/hooks/                  configuração e limpeza do chroot + hook binário do GRUB
-config/includes.chroot/        /etc, tema, Calamares, aplicações ChelbOS, manual
+config/includes.chroot/        /etc, tema, Calamares, aplicações XhelbOS, manual
 config/includes.binary/        tema GRUB na ISO
 branding/art.py                logótipo e ícones (SVG)
 branding/photo.py              tratamento da fotografia do castelo
@@ -94,11 +98,11 @@ docs/                          desenho, guia de construção e créditos
 ## Personalizar
 
 - **Programas:** edita `config/package-lists/*.list.chroot`.
-- **Aspeto:** `config/includes.chroot/usr/share/chelbos/theme-overrides.css`,
-  `config/includes.chroot/usr/share/glib-2.0/schemas/90_chelbos.gschema.override`
+- **Aspeto:** `config/includes.chroot/usr/share/xhelbos/theme-overrides.css`,
+  `config/includes.chroot/usr/share/glib-2.0/schemas/90_xhelbos.gschema.override`
   e as imagens em `branding/ready/`.
 - **Versão e nome:** `auto/config`, `config/includes.chroot/etc/os-release`,
-  `config/includes.chroot/etc/calamares/branding/chelbos/branding.desc`.
+  `config/includes.chroot/etc/calamares/branding/xhelbos/branding.desc`.
 - **Arte:** altera `branding/art.py` / `branding/photo.py` e corre
   `./scripts/render-assets.sh` (precisa de `librsvg2-bin`, Pillow e numpy).
 
@@ -111,7 +115,7 @@ Validado:
 - Sintaxe de todo o YAML do Calamares, dos SVG, dos scripts shell e do Python.
 - Esquema GSettings validado com `glib-compile-schemas --strict`.
 - Tema GRUB construído numa ISO mínima e arrancado em QEMU (BIOS):
-  ![Menu GRUB do ChelbOS](docs/images/grub-chelbos.png)
+  ![Menu GRUB do XhelbOS](docs/images/grub-xhelbos.png)
 - Configuração do live-build de acordo com as opções de `lb config` 20250505.
 
 Ainda por validar (requer root e hardware/VM):
@@ -125,7 +129,7 @@ completa e a resolução de problemas.
 
 ## Créditos e licença
 
-- Projeto e arte: ChelbOS. Código sob GPL-3.0-or-later; ver [LICENSE](LICENSE).
+- Projeto e arte: XhelbOS. Código sob GPL-3.0-or-later; ver [LICENSE](LICENSE).
 - Fotografia do Castelo de Silves: fornecida pelo autor do projeto — ver
   [docs/CREDITOS.md](docs/CREDITOS.md) antes de redistribuir.
 - Base: Debian GNU/Linux 13 (trixie), Cinnamon 6.4, Calamares 3.3.

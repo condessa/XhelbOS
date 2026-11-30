@@ -1,9 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Bem-vindo ao ChelbOS
-Comment=Boas-vindas, manual e instalação do sistema
-Exec=/usr/bin/chelbos-welcome
-Icon=chelbos-logo
-Terminal=false
-Categories=System;
-Keywords=chelbos;boas-vindas;welcome;instalar;

@@ -1,0 +1,39 @@
+#!/bin/bash
+# Limpeza final da imagem: nada de dados pessoais, caches ou históricos.
+set -euo pipefail
+
+echo "XhelbOS: a limpar a imagem…"
+
+apt-get -y autoremove --purge >/dev/null 2>&1 || true
+apt-get clean
+
+# Índices e caches de pacotes
+rm -rf /var/lib/apt/lists/*
+rm -rf /var/cache/apt/archives/*.deb
+rm -rf /var/cache/apt/pkgcache.bin /var/cache/apt/srcpkgcache.bin
+
+# Identidade da máquina (regenerada no primeiro arranque)
+: > /etc/machine-id
+rm -f /var/lib/dbus/machine-id
+ln -sf /etc/machine-id /var/lib/dbus/machine-id
+
+# Chaves de anfitrião SSH (geradas no primeiro arranque)
+rm -f /etc/ssh/ssh_host_*
+
+# Históricos, caches e temporários
+rm -rf /root/.bash_history /root/.cache /root/.wget-hsts
+rm -rf /home/*/.bash_history /home/*/.cache /home/*/.wget-hsts
+rm -rf /tmp/* /var/tmp/* 2>/dev/null || true
+
+# Registos de instalação
+rm -rf /var/log/installer /var/log/*.log /var/log/journal/* 2>/dev/null || true
+find /var/log -type f -size +0 -delete 2>/dev/null || true
+
+# Ficheiros auxiliares que não pertencem à imagem final
+rm -f /root/packages.chroot /root/preseed /root/binary.sh
+rm -rf /var/lib/apt/periodic/* 2>/dev/null || true
+
+# Garantir que o live-config encontra o utilizador certo
+getent passwd xhelbos >/dev/null 2>&1 && true || true
+
+echo "XhelbOS: limpeza concluída."

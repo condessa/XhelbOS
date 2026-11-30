@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Bem-vindo ao XhelbOS
+Comment=Boas-vindas, manual e instalação
+Exec=sh -c "if [ -e /run/live/medium ]; then exec /usr/bin/xhelbos-welcome; fi"
+Icon=xhelbos-logo
+Terminal=false
+NoDisplay=true
+OnlyShowIn=X-Cinnamon;
+X-GNOME-Autostart-enabled=true

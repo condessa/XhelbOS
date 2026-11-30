@@ -1,0 +1,39 @@
+---
+componentName:   xhelbos
+welcomeStyleCalamares: true
+welcomeExpandingLogo: false
+windowExpanding: normal
+windowSize: 940px,620px
+windowPlacement: center
+
+strings:
+    productName:         XhelbOS
+    shortProductName:    XhelbOS
+    version:             12.26
+    shortVersion:        12.26
+    versionedName:       XhelbOS 12.26 «Silves»
+    shortVersionedName:  XhelbOS 12.26
+    bootloaderEntryName: XhelbOS
+    productUrl:          https://xhelbos.org
+    supportUrl:          https://xhelbos.org/ajuda
+    knownIssuesUrl:      https://xhelbos.org/issues
+    releaseNotesUrl:     https://xhelbos.org/notas
+    donateUrl:           https://xhelbos.org/contribuir
+
+sidebar: widget
+navigation: widget
+
+images:
+    productLogo:         "logo.png"
+    productIcon:         "icon.png"
+    productWelcome:      "welcome.png"
+
+slideshow:               "show.qml"
+
+style:
+   SidebarBackground:         "#141B2B"
+   SidebarText:               "#F2EDE4"
+   SidebarTextCurrent:        "#E8B04B"
+   SidebarBackgroundCurrent:  "#1F2A40"
+
+slideshowAPI: 2

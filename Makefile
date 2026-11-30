@@ -3,7 +3,7 @@ SHELL := /bin/bash
 .PHONY: help doctor assets assets-render build clean check test-iso
 
 help:
-	@echo "ChelbOS 1.0 «Silves»"
+	@echo "XhelbOS 12.26 «Silves»"
 	@echo ""
 	@echo "  make doctor         verificar o ambiente de construção"
 	@echo "  make assets         copiar a arte para a árvore de construção"
@@ -39,7 +39,7 @@ check:
 	@echo "== SVG"
 	@python3 -c "import glob,xml.dom.minidom; [xml.dom.minidom.parse(f) for f in glob.glob('branding/svg/*.svg')]; print('svg ok')"
 	@echo "== shell"
-	@for f in scripts/*.sh auto/config config/hooks/normal/*.hook.chroot config/hooks/normal/*.binary config/includes.chroot/usr/bin/chelbos-install config/includes.chroot/usr/lib/live/config/9990-chelbos; do bash -n "$$f" || exit 1; done; echo 'shell ok'
+	@for f in scripts/*.sh auto/config config/hooks/normal/*.hook.chroot config/hooks/normal/*.binary config/includes.chroot/usr/bin/xhelbos-install config/includes.chroot/usr/lib/live/config/9990-xhelbos; do bash -n "$$f" || exit 1; done; echo 'shell ok'
 	@echo "== listas de pacotes"
 	@if grep -h '^!' config/package-lists/*.list.chroot >/dev/null 2>&1; then \
 		echo "listas com exclusões não suportadas" >&2; exit 1; \

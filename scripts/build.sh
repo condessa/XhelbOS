@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Constrói a ISO do ChelbOS. Tem de correr como root (live-build precisa de
+# Constrói a ISO do XhelbOS. Tem de correr como root (live-build precisa de
 # chroot, debootstrap e montagens).
 set -euo pipefail
 

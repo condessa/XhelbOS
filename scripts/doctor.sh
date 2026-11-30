@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Verifica se esta máquina consegue construir o ChelbOS.
+# Verifica se esta máquina consegue construir o XhelbOS.
 set -u
 
 ok()   { printf '  \033[32mok\033[0m   %s\n' "$1"; }
@@ -10,7 +10,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 RC=0
 
-echo "ChelbOS — verificação do ambiente de construção"
+echo "XhelbOS — verificação do ambiente de construção"
 echo
 
 if [ "$(id -u)" -eq 0 ]; then ok "a correr como root"; else fail "precisa de root (sudo ./scripts/build.sh)"; RC=1; fi
@@ -24,7 +24,7 @@ if command -v xorriso >/dev/null 2>&1; then ok "xorriso instalado"; else warn "x
 FREE_GB=$(df -BG --output=avail "$ROOT" | tail -1 | tr -dc '0-9')
 if [ "${FREE_GB:-0}" -ge 15 ]; then ok "${FREE_GB} GB livres em ${ROOT}"; else fail "só ${FREE_GB} GB livres (mínimo 15 GB)"; RC=1; fi
 
-if [ -f config/includes.chroot/usr/share/backgrounds/chelbos/chelbos-silves-noite.jpg ]; then
+if [ -f config/includes.chroot/usr/share/backgrounds/xhelbos/xhelbos-silves-noite.jpg ]; then
 	ok "arte sincronizada"
 else
 	warn "arte por sincronizar (corre ./scripts/sync-assets.sh)"

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Configuração do live-build para o ChelbOS 1.0 «Silves».
+# Configuração do live-build para o XhelbOS 12.26 HCsoftware.
 # Correr a partir da raiz do projeto:  lb config  (ou scripts/build.sh)
 set -e
 
@@ -22,11 +22,11 @@ lb config noauto \
 	--checksums sha256 \
 	--memtest none \
 	--zsync false \
-	--image-name "ChelbOS-01-26-Desktop" \
-	--iso-application "ChelbOS 1.0 Silves" \
-	--iso-preparer "ChelbOS <https://chelbos.org>" \
-	--iso-publisher "ChelbOS — feito no Algarve" \
-	--iso-volume "CHELBOS" \
-	--bootappend-live "boot=live components username=chelbos hostname=chelbos locales=pt_PT.UTF-8 keyboard-layouts=pt timezone=Europe/Lisbon quiet splash" \
-	--bootappend-live-failsafe "boot=live components username=chelbos hostname=chelbos locales=pt_PT.UTF-8 keyboard-layouts=pt timezone=Europe/Lisbon nomodeset xforcevesa" \
+	--image-name "XhelbOS-12.26-Desktop" \
+	--iso-application "XhelbOS 12.26" \
+	--iso-preparer "XhelbOS <https://xhelbos.org>" \
+	--iso-publisher "XhelbOS — feito no Algarve by HCsoftware" \
+	--iso-volume "XHELBOS" \
+	--bootappend-live "boot=live components username=xhelbos hostname=xhelbos locales=pt_PT.UTF-8 keyboard-layouts=pt timezone=Europe/Lisbon quiet splash" \
+	--bootappend-live-failsafe "boot=live components username=xhelbos hostname=xhelbos locales=pt_PT.UTF-8 keyboard-layouts=pt timezone=Europe/Lisbon nomodeset xforcevesa" \
 	"${@}"

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Bem-vindo ao XhelbOS
+Comment=Boas-vindas, manual e instalação do sistema
+Exec=/usr/bin/xhelbos-welcome
+Icon=xhelbos-logo
+Terminal=false
+Categories=System;
+Keywords=xhelbos;boas-vindas;welcome;instalar;

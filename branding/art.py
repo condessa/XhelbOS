@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Arte original do ChelbOS — Castelo de Silves estilizado.
+Arte original do XhelbOS — Castelo de Silves estilizado.
 
 Gera os SVGs em branding/svg/. A conversão para PNG é feita por
 scripts/render-assets.sh (rsvg-convert), com a fonte Inter.
@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 SVG_DIR = ROOT / "svg"
 
-# Paleta ChelbOS
+# Paleta XhelbOS
 NOITE = "#141B2B"
 NOITE_FUNDA = "#0C111C"
 PEDRA = "#D9A066"
@@ -201,7 +201,7 @@ def horizontal_svg() -> str:
           stroke="{OURO}" stroke-opacity="0.45" stroke-width="4"/>
   </g>
   <text x="204" y="124" font-family="Inter" font-size="76" font-weight="600"
-        fill="{TEXTO}" letter-spacing="-1">Chelb<tspan font-weight="300"
+        fill="{TEXTO}" letter-spacing="-1">Xhelb<tspan font-weight="300"
         fill="{OURO}">OS</tspan></text>
   <text x="206" y="158" font-family="Inter" font-size="18" font-weight="400"
         fill="{AREIA}" opacity="0.78" letter-spacing="2.4">FEITO NO ALGARVE</text>
@@ -507,7 +507,7 @@ def welcome_svg() -> str:
     <g fill="url(#p)">{castle(700, 470, 1.7, detail=False)}</g>
   </g>
   <text x="64" y="250" font-family="Inter" font-size="66" font-weight="600"
-        fill="{TEXTO}" letter-spacing="-1.2">Chelb<tspan font-weight="300" fill="{OURO}">OS</tspan></text>
+        fill="{TEXTO}" letter-spacing="-1.2">Xhelb<tspan font-weight="300" fill="{OURO}">OS</tspan></text>
   <text x="66" y="292" font-family="Inter" font-size="22" font-weight="400"
         fill="{AREIA}" opacity="0.85">Bem-vindo ao teu novo computador.</text>
   <text x="66" y="328" font-family="Inter" font-size="18" font-weight="400"
@@ -548,9 +548,9 @@ def slide_svg(n: int) -> str:
 def main() -> None:
     SVG_DIR.mkdir(parents=True, exist_ok=True)
     files = {
-        "chelbos-symbol.svg": symbol_svg(),
-        "chelbos-logo-horizontal.svg": horizontal_svg(),
-        "chelbos-symbolic.svg": symbolic_svg(),
+        "xhelbos-symbol.svg": symbol_svg(),
+        "xhelbos-logo-horizontal.svg": horizontal_svg(),
+        "xhelbos-symbolic.svg": symbolic_svg(),
         "wallpaper-silves-noite.svg": wallpaper_svg(light=False),
         "wallpaper-silves-amanhecer.svg": wallpaper_svg(light=True),
         "calamares-welcome.svg": welcome_svg(),

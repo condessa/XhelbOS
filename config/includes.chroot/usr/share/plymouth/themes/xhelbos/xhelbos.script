@@ -1,0 +1,46 @@
+# Tema Plymouth do XhelbOS — fundo do castelo, logótipo e brilho suave.
+
+# --- Fundo ---------------------------------------------------------------
+bg_image = Image("background.png");
+window_width = Window.GetX() * 2 + Window.GetWidth();
+window_height = Window.GetY() * 2 + Window.GetHeight();
+bg_ratio = bg_image.GetWidth() / bg_image.GetHeight();
+win_ratio = window_width / window_height;
+if (win_ratio > bg_ratio)
+    bg_scale = window_width / bg_image.GetWidth();
+else
+    bg_scale = window_height / bg_image.GetHeight();
+scaled_bg = bg_image.Scale(bg_image.GetWidth() * bg_scale,
+                           bg_image.GetHeight() * bg_scale);
+bg_sprite = Sprite(scaled_bg);
+bg_sprite.SetPosition((window_width - scaled_bg.GetWidth()) / 2,
+                      (window_height - scaled_bg.GetHeight()) / 2,
+                      -1000);
+
+# --- Brilho por trás do logótipo -----------------------------------------
+glow_image = Image("glow.png");
+glow_width = Window.GetWidth() * 0.34;
+glow_scale = glow_width / glow_image.GetWidth();
+glow_image = glow_image.Scale(glow_image.GetWidth() * glow_scale,
+                              glow_image.GetHeight() * glow_scale);
+glow_sprite = Sprite(glow_image);
+glow_sprite.SetPosition(window_width / 2 - glow_image.GetWidth() / 2,
+                        window_height * 0.47 - glow_image.GetHeight() / 2,
+                        -150);
+
+# --- Logótipo ------------------------------------------------------------
+logo_image = Image("logo.png");
+logo_width = Window.GetWidth() * 0.30;
+logo_scale = logo_width / logo_image.GetWidth();
+logo_image = logo_image.Scale(logo_image.GetWidth() * logo_scale,
+                              logo_image.GetHeight() * logo_scale);
+logo_sprite = Sprite(logo_image);
+logo_sprite.SetPosition(window_width / 2 - logo_image.GetWidth() / 2,
+                        window_height * 0.47 - logo_image.GetHeight() / 2,
+                        -100);
+
+fun refresh_callback ()
+{
+}
+
+Plymouth.SetRefreshFunction (refresh_callback);
