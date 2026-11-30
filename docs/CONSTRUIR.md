@@ -95,6 +95,23 @@ Esses dois metapacotes conflituam no Debian. A imagem inclui apenas
 o `grub-install` diretamente. Não voltes a acrescentar `grub-pc` nem
 `grub-efi-amd64` às listas.
 
+### O build diz «completed successfully» mas não há ISO nova
+
+Sinal de estado inconsistente: o `chroot` ficou só com o debootstrap (poucos
+pacotes) e o live-build saltou a fase binária. Verifica:
+
+```bash
+grep -c '^Package:' chroot/var/lib/dpkg/status   # deve ser ~1800, não ~150
+```
+
+O `scripts/build.sh` já aborta se o chroot tiver menos de 1000 pacotes. Para
+resolver, limpeza total e reconstrução:
+
+```bash
+sudo lb clean --purge
+sudo ./scripts/build.sh
+```
+
 ### A sessão live pede login e `chelbos`/`live` não funciona
 
 Falta o pacote **`user-setup`**: ele é apenas *Recommends* do `live-config` e o

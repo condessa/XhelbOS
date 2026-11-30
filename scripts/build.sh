@@ -15,7 +15,22 @@ if ! command -v lb >/dev/null 2>&1; then
 	exit 1
 fi
 
+# Sanidade: se o chroot ficou a meio (ex.: só o debootstrap), o build "passa"
+# mas não gera imagem utilizável. Melhor parar e pedir limpeza total.
+if [ -f chroot/var/lib/dpkg/status ]; then
+	COUNT="$(grep -c '^Package:' chroot/var/lib/dpkg/status || true)"
+	if [ "${COUNT:-0}" -lt 1000 ]; then
+		echo "chroot incompleto (${COUNT} pacotes). Corre primeiro:" >&2
+		echo "  sudo lb clean --purge" >&2
+		exit 1
+	fi
+fi
+
 "${ROOT}/scripts/sync-assets.sh"
+
+# A fase binária é barata e garante que a ISO é mesmo regenerada com o nome
+# e o conteúdo atuais (evita ficar com uma ISO antiga em cache).
+lb clean --binary || true
 
 echo "==> lb config (auto/config)"
 lb config
@@ -24,10 +39,16 @@ echo "==> lb build"
 lb build 2>&1 | tee build.log
 
 ISO="$(ls -1t ./*.hybrid.iso 2>/dev/null | head -n1 || true)"
+if [ -z "${ISO}" ]; then
+	ISO="$(ls -1t ./*.iso 2>/dev/null | grep -v '\.sha256$' | head -n1 || true)"
+fi
 if [ -n "${ISO}" ]; then
 	# Nome final sem o sufixo .hybrid do live-build
-	FINAL="${ISO%.hybrid.iso}.iso"
-	mv -f "${ISO}" "${FINAL}"
+	case "${ISO}" in
+		*.hybrid.iso) FINAL="${ISO%.hybrid.iso}.iso" ;;
+		*) FINAL="${ISO}" ;;
+	esac
+	[ "${ISO}" != "${FINAL}" ] && mv -f "${ISO}" "${FINAL}"
 	sha256sum "${FINAL}" > "${FINAL}.sha256"
 	echo
 	echo "ISO criada: ${FINAL}"
