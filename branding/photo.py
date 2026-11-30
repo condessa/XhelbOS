@@ -12,6 +12,7 @@ Uso: python3 branding/photo.py
 from __future__ import annotations
 
 from pathlib import Path
+import textwrap
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
@@ -210,9 +211,18 @@ def slide(path: Path, size: tuple[int, int], title: str, subtitle: str,
     canvas = Image.alpha_composite(photo.convert("RGBA"), hgrad(size, [(0.0, (8, 11, 20, 245)), (0.55, (8, 11, 20, 190)), (1.0, (8, 11, 20, 40))]))
     canvas = Image.alpha_composite(canvas, radial(size, (0.85, 0.2), 0.45, tint, 0.22))
     d = ImageDraw.Draw(canvas)
-    d.rectangle([0, 0, 10, h], fill=tint)
-    # O texto dos diapositivos é desenhado pelo QML do Calamares; a imagem
-    # serve de fundo para garantir legibilidade mesmo sem tipos de letra.
+    d.rectangle([0, 0, max(6, w // 60), h], fill=tint)
+
+    title_font = font("SemiBold", max(16, int(h * 0.075)))
+    body_font = font("Regular", max(10, int(h * 0.040)))
+    d.text((int(w * 0.06), int(h * 0.50)), title, font=title_font, fill=TEXTO)
+
+    body_width = int((w * 0.88) / (body_font.size * 0.52))
+    y = int(h * 0.64)
+    for line in textwrap.wrap(subtitle, width=max(20, body_width))[:3]:
+        d.text((int(w * 0.06), y), line, font=body_font, fill=AREIA)
+        y += int(h * 0.075)
+
     canvas.convert("RGB").save(path, "PNG", optimize=True)
 
 
@@ -229,13 +239,13 @@ def main() -> None:
     brand = READY / "calamares"
     brand.mkdir(exist_ok=True)
     welcome(brand / "welcome.png", (900, 520))
-    slide(brand / "slide1.png", (1000, 560), "Tudo no seu lugar",
+    slide(brand / "slide1.png", (480, 270), "Tudo no seu lugar",
           "A barra em baixo, o menu ao centro, os programas onde esperas.",
           (0.5, 0.45), TERRACOTA)
-    slide(brand / "slide2.png", (1000, 560), "Já trazes o essencial",
+    slide(brand / "slide2.png", (480, 270), "Já trazes o essencial",
           "Navegador, escritório, correio e multimédia — prontos a usar.",
           (0.4, 0.6), (46, 111, 149))
-    slide(brand / "slide3.png", (1000, 560), "Feito para durar",
+    slide(brand / "slide3.png", (480, 270), "Feito para durar",
           "Base Debian 13, atualizações de segurança, sem terminal obrigatório.",
           (0.6, 0.4), OURO)
 

@@ -168,7 +168,14 @@ python3 branding/photo.py        # fotografia → branding/ready
 A arte final está versionada em `branding/ready/` e `branding/png/`, para que a
 construção da ISO não dependa destas ferramentas.
 
-## 7. Relatórios de erro
+## 7. Slideshow do instalador
+
+O slideshow usa uma **lista de imagens** em `branding.desc` (sem QML), para
+funcionar em máquinas virtuais sem OpenGL. As imagens têm o texto das
+funcionalidades já incluído; se alterares o texto, regenera-as com
+`python3 branding/photo.py`.
+
+## 8. Relatórios de erro
 
 O `xhelbos-report` envia os registos para um endpoint de formulário ofuscado em
 `config/includes.chroot/usr/bin/xhelbos-report` (não aparece na interface). A
@@ -180,7 +187,7 @@ O consentimento é pedido no primeiro login do sistema instalado
 (`xhelbos-consent`); sem ele, nada é enviado. O envio automático corre no máximo
 uma vez por arranque e só quando há erros.
 
-## 8. Publicar
+## 9. Publicar
 
 1. `make check` sem erros.
 2. Build limpo (`lb clean --purge`) e arranque em BIOS e UEFI.
