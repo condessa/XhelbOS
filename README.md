@@ -37,6 +37,10 @@ extra. Tudo isso fica a um clique no *Software*.
 Na sessão live o `sudo` não pede palavra-passe. No sistema instalado, o `root`
 não tem palavra-passe ativa: usa `sudo` com a conta que criaste.
 
+O instalador recusa palavras-passe fracas: menos de 8 caracteres, palavras de
+dicionário (`qwerty`, `123456`, `password`…) ou que contenham o nome de
+utilizador. Usa algo como `Silves2026!` ou `CasteloDeSilves26`.
+
 ## Requisitos para construir
 
 - Uma máquina (ou contentor com privilégios) **Debian 13** com root.
