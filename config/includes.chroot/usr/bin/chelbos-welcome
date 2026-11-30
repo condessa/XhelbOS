@@ -204,22 +204,17 @@ def main() -> int:
 
     apply_css()
 
-    # Primeira sessão do utilizador: mostrar uma vez e registar.
-    marker = Path(GLib.get_user_config_dir()) / "chelbos" / "welcome-shown"
-    if not is_live() and marker.exists():
+    # No sistema instalado não há janela de boas-vindas: arranca direto para
+    # o ambiente de trabalho, como no Debian. A janela só existe na sessão live.
+    if not is_live():
         return 0
+
     if installer_requested():
         try:
             subprocess.Popen(["/usr/bin/chelbos-install"])
         except OSError:
             pass
         return 0
-
-    try:
-        marker.parent.mkdir(parents=True, exist_ok=True)
-        marker.touch()
-    except OSError:
-        pass
 
     Welcome()
     Gtk.main()
