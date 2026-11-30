@@ -92,6 +92,20 @@ Esses dois metapacotes conflituam no Debian. A imagem inclui apenas
 o `grub-install` diretamente. Não voltes a acrescentar `grub-pc` nem
 `grub-efi-amd64` às listas.
 
+### A sessão live pede login e `chelbos`/`live` não funciona
+
+Falta o pacote **`user-setup`**: ele é apenas *Recommends* do `live-config` e o
+projeto usa `--apt-recommends false`. Sem ele, o `live-config` não cria o
+utilizador live, a autologin falha e **nenhuma** palavra-passe funciona.
+Confirma dentro do chroot:
+
+```bash
+grep -q '^Package: user-setup$' chroot/var/lib/dpkg/status && echo ok || echo FALTA
+```
+
+Já está incluído em `config/package-lists/060-live-instalador.list.chroot`;
+reconstrói a ISO depois de garantir que o ficheiro está presente.
+
 ### O build falha a instalar o GRUB no MBR
 
 O `config/preseed/chelbos.cfg` impede que os pós-instalação tentem escrever no
