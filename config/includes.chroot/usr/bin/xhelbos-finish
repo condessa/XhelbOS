@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""XhelbOS — fim da instalação: pedir para remover o meio e só depois reiniciar."""
+
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+
+
+def virt() -> str:
+    try:
+        out = subprocess.run(
+            ["systemd-detect-virt"], capture_output=True, text=True, timeout=5
+        )
+        return (out.stdout or "").strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def eject_media() -> None:
+    for cmd in (["eject", "-m"], ["eject", "-r"], ["eject"]):
+        try:
+            if subprocess.run(cmd, capture_output=True, timeout=8).returncode == 0:
+                return
+        except (OSError, subprocess.SubprocessError):
+            continue
+
+
+def reboot_now() -> None:
+    eject_media()
+    subprocess.run(["sync"], timeout=10)
+    subprocess.run(["systemctl", "-i", "reboot"], timeout=10)
+
+
+def gui() -> int:
+    import gi
+
+    gi.require_version("Gtk", "3.0")
+    from gi.repository import Gdk, Gtk
+
+    css = b"""
+    window { background-color: #10141F; }
+    .title { font-size: 21px; font-weight: 700; color: #F2EDE4; }
+    .body { font-size: 12px; color: #C9CBD6; }
+    .aviso { font-size: 12px; color: #E8B04B; }
+    button.primary { background-image: none; background-color: #C4552D; color: #ffffff;
+                     border-radius: 10px; padding: 9px 20px; font-weight: 600; }
+    button.secondary { background-image: none; background-color: #222938; color: #F2EDE4;
+                       border: 1px solid #333B4F; border-radius: 10px; padding: 8px 16px; }
+    """
+    provider = Gtk.CssProvider()
+    provider.load_from_data(css)
+    Gtk.StyleContext.add_provider_for_screen(
+        Gdk.Screen.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+    )
+
+    win = Gtk.Window(title="Instalação concluída")
+    win.set_default_size(620, 360)
+    win.set_position(Gtk.WindowPosition.CENTER)
+    win.set_resizable(False)
+
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+    box.set_border_width(30)
+    win.add(box)
+
+    title = Gtk.Label(label="Instalação concluída")
+    title.get_style_context().add_class("title")
+    title.set_xalign(0)
+    box.pack_start(title, False, False, 0)
+
+    body = Gtk.Label()
+    body.set_markup(
+        "O XhelbOS foi instalado.\n\n"
+        "<b>Remove o disco de instalação antes de reiniciar.</b> Se não o fizeres, "
+        "o computador pode voltar a arrancar o instalador em vez do sistema novo."
+    )
+    body.set_line_wrap(True)
+    body.set_xalign(0)
+    body.get_style_context().add_class("body")
+    box.pack_start(body, False, False, 0)
+
+    hint = Gtk.Label()
+    if virt() == "oracle":
+        hint.set_markup(
+            "<b>Na VirtualBox:</b> menu <i>Dispositivos → Unidades Ópticas → "
+            "Remover disco da unidade virtual</i>."
+        )
+    else:
+        hint.set_markup("<b>Remove a pen USB ou o DVD</b> e só depois reinicia.")
+    hint.set_line_wrap(True)
+    hint.set_xalign(0)
+    hint.get_style_context().add_class("aviso")
+    box.pack_start(hint, False, False, 0)
+
+    actions = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+    restart = Gtk.Button(label="Reiniciar agora")
+    restart.get_style_context().add_class("primary")
+    close = Gtk.Button(label="Fechar")
+    close.get_style_context().add_class("secondary")
+    actions.pack_end(close, False, False, 0)
+    actions.pack_end(restart, False, False, 0)
+    box.pack_end(actions, False, False, 0)
+
+    def on_restart(*_a) -> None:
+        restart.set_sensitive(False)
+        reboot_now()
+
+    restart.connect("clicked", on_restart)
+    close.connect("clicked", lambda *_: win.close())
+    win.connect("destroy", Gtk.main_quit)
+    win.show_all()
+    Gtk.main()
+    return 0
+
+
+def main() -> int:
+    if not os.environ.get("DISPLAY") and not os.environ.get("WAYLAND_DISPLAY"):
+        reboot_now()
+        return 0
+    return gui()
+
+
+if __name__ == "__main__":
+    sys.exit(main())
