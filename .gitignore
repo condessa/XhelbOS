@@ -1,0 +1,5 @@
+.scratch/
+build/
+*.iso
+*.squashfs
+cache/
