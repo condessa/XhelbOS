@@ -18,7 +18,7 @@ inspirada no **Castelo de Silves**, no Algarve.
 | Correio | Thunderbird (pt-PT) |
 | Multimédia | VLC, codecs GStreamer e `libavcodec-extra`, visualizador de PDF (Evince), imagens (EOG) |
 | Sistema | Nemo, terminal, gedit, calculadora, monitor do sistema, gestor de discos, captura de ecrã |
-| Software | GNOME Software com Flathub, Synaptic, GDebi, atualizações automáticas, fwupd |
+| Software | GNOME Software com repositórios Debian (PackageKit) e Flathub, Synaptic, GDebi, atualizações automáticas, fwupd |
 | Hardware | firmware Wi-Fi (Intel, Realtek, Atheros, Broadcom), microcódigo Intel/AMD, Bluetooth, impressão, digitalização |
 | Instalação | Calamares 3.3 com marca ChelbOS, em português, instalação ao lado / disco inteiro / manual |
 | Arranque | GRUB temático, Plymouth com o castelo, login LightDM/Slick Greeter |
@@ -37,9 +37,10 @@ extra. Tudo isso fica a um clique no *Software*.
 Na sessão live o `sudo` não pede palavra-passe. No sistema instalado, o `root`
 não tem palavra-passe ativa: usa `sudo` com a conta que criaste.
 
-O instalador recusa palavras-passe fracas: menos de 8 caracteres, palavras de
-dicionário (`qwerty`, `123456`, `password`…) ou que contenham o nome de
-utilizador. Usa algo como `Silves2026!` ou `CasteloDeSilves26`.
+Por omissão o instalador **avisa** se a palavra-passe for fraca (palavra de
+dicionário, curta, igual ao nome de utilizador), mas deixa continuar. Quem quiser
+exigir palavras-passe fortes pode marcar a opção «Exigir palavra-passe forte» na
+página do utilizador.
 
 ## Requisitos para construir
 

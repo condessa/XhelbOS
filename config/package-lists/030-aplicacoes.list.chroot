@@ -22,6 +22,11 @@ gstreamer1.0-vaapi
 gstreamer1.0-pipewire
 flatpak
 gnome-software
+gnome-software-plugin-deb
+packagekit
+packagekit-tools
+appstream
+apt-config-icons
 gnome-software-plugin-flatpak
 synaptic
 gdebi

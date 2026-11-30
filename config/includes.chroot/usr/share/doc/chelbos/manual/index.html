@@ -105,9 +105,10 @@ bateria e o relógio. À esquerda, nada — o espaço é teu.</p>
   <em>nome completo</em> pode ter maiúsculas (<code>UsuarioTeste</code>). O
   <code>root</code> fica sem palavra-passe ativa; usa <code>sudo</code>.</p>
   <p><strong>Sistema instalado:</strong> as credenciais que escolheste no
-  instalador. A palavra-passe tem de ter pelo menos 8 caracteres e não pode ser
-  uma palavra comum (o instalador recusa <code>qwerty</code>, <code>123456</code>,
-  <code>password</code>…) nem conter o nome de utilizador.</p>
+  instalador. Por omissão podes usar a palavra-passe que quiseres: se for fraca
+  (curta, palavra comum ou igual ao nome de utilizador) o instalador mostra um
+  aviso, mas deixa continuar. Para exigir palavras-passe fortes, marca
+  «Exigir palavra-passe forte».</p>
 </div>
 
 <h2 id="instalar">2. Instalar o ChelbOS</h2>
@@ -127,9 +128,9 @@ manualmente.</p>
 
 <h2 id="programas">3. Instalar e atualizar programas</h2>
 <h3>Software (recomendado)</h3>
-<p>Abre <em>Software</em> no menu: pesquisa, instala e atualiza aplicações.
-As aplicações Flatpak vêm do <strong>Flathub</strong> e ficam isoladas do
-sistema — ideais para experimentar.</p>
+<p>Abre <em>Software</em> no menu: pesquisa, instala e atualiza aplicações dos
+repositórios <strong>Debian</strong> e do <strong>Flathub</strong>. As Flatpak
+ficam isoladas do sistema — ideais para experimentar.</p>
 <h3>Synaptic (avançado)</h3>
 <p>Para os pacotes clássicos do Debian, abre <em>Synaptic</em>. É a forma
 tradicional e continua a funcionar muito bem.</p>
