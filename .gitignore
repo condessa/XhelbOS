@@ -26,3 +26,8 @@ config/binary*
 config/chroot*
 config/bootstrap*
 config/common
+
+# hooks padrão copiados pelo "lb config" (symlinks para /usr/share/live/build)
+config/hooks/live/
+config/hooks/normal/1*-*.hook.chroot
+config/hooks/normal/5*-*.hook.chroot
