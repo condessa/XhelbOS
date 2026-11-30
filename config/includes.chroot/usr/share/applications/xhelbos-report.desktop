@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Reportar um problema
+Comment=Recolher e enviar registos de erro (com autorização)
+Exec=/usr/bin/xhelbos-report --gui
+Icon=xhelbos-logo
+Terminal=false
+Categories=System;
+Keywords=erro;problema;relatório;log;

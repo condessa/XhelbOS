@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Privacidade e relatórios
+Comment=Pedir autorização para enviar registos de erro
+Exec=sh -c "test ! -e /run/live/medium && test ! -e $HOME/.config/xhelbos/consent.json && exec /usr/bin/xhelbos-consent"
+Icon=xhelbos-logo
+Terminal=false
+NoDisplay=true
+OnlyShowIn=X-Cinnamon;
+X-GNOME-Autostart-enabled=true

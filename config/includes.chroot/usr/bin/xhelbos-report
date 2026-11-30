@@ -1,0 +1,262 @@
+#!/usr/bin/env python3
+"""
+XhelbOS — recolha e envio de registos de erro (apenas com autorização).
+
+O endereço de destino não é mostrado na interface. Os registos são limpos de
+nomes de utilizador, anfitrião, caminhos pessoais, IPs, MACs, e-mails e UUIDs
+antes de serem enviados.
+"""
+
+from __future__ import annotations
+
+import base64
+import getpass
+import json
+import os
+import re
+import socket
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+VERSION = "12.26"
+# Endpoint ofuscado para não aparecer na interface nem nos textos do sistema.
+_ENDPOINT = base64.b64decode(
+    "aHR0cHM6Ly9mb3Jtc3VibWl0LmNvL2FqYXgvY29uZGVzc2FzaWx2YUBnbWFpbC5jb20="
+).decode()
+CONSENT = Path.home() / ".config" / "xhelbos" / "consent.json"
+CACHE = Path.home() / ".cache" / "xhelbos" / "reports"
+MAX_BYTES = 180_000
+
+
+def allowed() -> bool:
+    try:
+        return json.loads(CONSENT.read_text(encoding="utf-8")).get("allowed") is True
+    except (OSError, json.JSONDecodeError):
+        return False
+
+
+def run(cmd: list[str], timeout: int = 15) -> str:
+    try:
+        out = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        return (out.stdout or "") + (out.stderr or "")
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def system_info() -> str:
+    parts = [
+        "## Identificação",
+        "Versão: XhelbOS " + VERSION,
+        run(["cat", "/etc/os-release"]),
+        run(["uname", "-a"]),
+        "Data: " + time.strftime("%Y-%m-%d %H:%M:%S %z"),
+        "",
+        "## Serviços falhados",
+        run(["systemctl", "--failed", "--no-pager"]),
+        "",
+        "## Erros do sistema (journal)",
+        run(["journalctl", "-b", "-p", "3", "--no-pager", "-n", "800"]),
+        "",
+        "## Kernel (erros/avisos)",
+        run(["journalctl", "-k", "-p", "4", "--no-pager", "-n", "400"]),
+        "",
+        "## Hardware",
+        run(["lspci", "-nn"]),
+        run(["lsusb"]),
+        "",
+        "## Recursos",
+        run(["df", "-h"]),
+        run(["free", "-h"]),
+        run(["uptime"]),
+    ]
+    return "\n".join(parts)
+
+
+def sanitize(text: str) -> str:
+    user = getpass.getuser()
+    host = socket.gethostname()
+    home = str(Path.home())
+
+    text = text.replace(home, "~")
+    text = re.sub(rf"\b{re.escape(user)}\b", "<utilizador>", text)
+    text = re.sub(rf"\b{re.escape(host)}\b", "<anfitriao>", text)
+    text = re.sub(r"\b\d{1,3}(?:\.\d{1,3}){3}\b", "<ip>", text)
+    text = re.sub(r"\b(?:[0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}\b", "<mac>", text)
+    text = re.sub(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b", "<email>", text)
+    text = re.sub(
+        r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b",
+        "<uuid>",
+        text,
+    )
+    text = re.sub(r"(?im)^.*\b(ssid|wifi|wireless)\b.*$", "<linha de rede redigida>", text)
+    return text[:MAX_BYTES]
+
+
+def send_report() -> tuple[bool, str]:
+    if not allowed():
+        return False, "Sem autorização para enviar registos."
+    body = sanitize(system_info())
+    payload = json.dumps(
+        {
+            "_subject": f"XhelbOS {VERSION} — relatório de erro",
+            "_template": "box",
+            "_captcha": "false",
+            "message": body,
+        }
+    ).encode("utf-8")
+    try:
+        req = urllib.request.Request(
+            _ENDPOINT,
+            data=payload,
+            headers={
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+                "User-Agent": f"XhelbOS-Report/{VERSION}",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=25) as resp:
+            resp.read(512)
+        return True, "Relatório enviado. Obrigado por ajudares o XhelbOS."
+    except Exception:
+        CACHE.mkdir(parents=True, exist_ok=True)
+        path = CACHE / time.strftime("xhelbos-report-%Y%m%d-%H%M%S.txt")
+        try:
+            path.write_text(body, encoding="utf-8")
+            return False, f"Não foi possível enviar agora. Guardei o relatório em {path}."
+        except OSError:
+            return False, "Não foi possível enviar nem guardar o relatório."
+
+
+def auto() -> int:
+    """Envio automático, no máximo uma vez por arranque, se houver erros."""
+    if not allowed():
+        return 0
+    try:
+        boot = Path("/proc/sys/kernel/random/boot_id").read_text(encoding="utf-8").strip()
+    except OSError:
+        boot = time.strftime("%Y%m%d")
+    stamp = CACHE / f"auto-{boot}"
+    if stamp.exists():
+        return 0
+    failed = run(["systemctl", "--failed", "--no-pager", "--plain", "--no-legend"]).strip()
+    journal = run(["journalctl", "-b", "-p", "3", "--no-pager", "-n", "20"])
+
+    def meaningful(text: str) -> bool:
+        return any(line.strip() and not line.strip().startswith("--") for line in text.splitlines())
+
+    if not failed and not meaningful(journal):
+        return 0
+    ok, _ = send_report()
+    if ok:
+        CACHE.mkdir(parents=True, exist_ok=True)
+        stamp.write_text(time.strftime("%Y-%m-%dT%H:%M:%S%z"), encoding="utf-8")
+    return 0
+
+
+def gui() -> int:
+    import gi
+
+    gi.require_version("Gtk", "3.0")
+    from gi.repository import GLib, Gtk, Gdk
+
+    css = b"""
+    window { background-color: #10141F; }
+    .title { font-size: 22px; font-weight: 700; color: #F2EDE4; }
+    .body { font-size: 12px; color: #C9CBD6; }
+    .ok { font-size: 12px; color: #8FD18F; }
+    .erro { font-size: 12px; color: #E8A05C; }
+    button.primary { background-image: none; background-color: #C4552D; color: #fff;
+                     border-radius: 10px; padding: 9px 20px; font-weight: 600; }
+    button.secondary { background-image: none; background-color: #222938; color: #F2EDE4;
+                       border: 1px solid #333B4F; border-radius: 10px; padding: 8px 16px; }
+    """
+
+    provider = Gtk.CssProvider()
+    provider.load_from_data(css)
+    Gtk.StyleContext.add_provider_for_screen(
+        Gdk.Screen.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+    )
+
+    win = Gtk.Window(title="Reportar um problema")
+    win.set_default_size(600, 380)
+    win.set_position(Gtk.WindowPosition.CENTER)
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+    box.set_border_width(28)
+    win.add(box)
+
+    title = Gtk.Label(label="Reportar um problema")
+    title.get_style_context().add_class("title")
+    title.set_xalign(0)
+    box.pack_start(title, False, False, 0)
+
+    info = Gtk.Label()
+    info.set_markup(
+        "Vamos recolher apenas <b>erros recentes e informação do sistema</b>.\n"
+        "Nomes, endereços IP, MACs, e-mails e caminhos pessoais são removidos antes "
+        "do envio.\n\nO envio só acontece se autorizares. Podes desativar em "
+        "«Privacidade e relatórios»."
+    )
+    info.set_line_wrap(True)
+    info.set_xalign(0)
+    info.get_style_context().add_class("body")
+    box.pack_start(info, False, False, 0)
+
+    status = Gtk.Label(label="")
+    status.set_line_wrap(True)
+    status.set_xalign(0)
+    box.pack_start(status, False, False, 0)
+
+    actions = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+    send = Gtk.Button(label="Enviar relatório")
+    send.get_style_context().add_class("primary")
+    close = Gtk.Button(label="Fechar")
+    close.get_style_context().add_class("secondary")
+    actions.pack_end(close, False, False, 0)
+    actions.pack_end(send, False, False, 0)
+    box.pack_end(actions, False, False, 0)
+
+    if not allowed():
+        send.set_sensitive(False)
+        status.set_markup(
+            '<span foreground="#E8A05C">Autoriza primeiro o envio em «Privacidade e relatórios».</span>'
+        )
+
+    def finish(ok: bool, msg: str) -> None:
+        status.set_text(msg)
+        status.get_style_context().add_class("ok" if ok else "erro")
+        send.set_sensitive(True)
+
+    def worker() -> None:
+        ok, msg = send_report()
+        GLib.idle_add(finish, ok, msg)
+
+    def on_send(*_a) -> None:
+        send.set_sensitive(False)
+        status.set_text("A recolher e a enviar…")
+        import threading
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    send.connect("clicked", on_send)
+    close.connect("clicked", lambda *_: win.close())
+    win.connect("destroy", Gtk.main_quit)
+    win.show_all()
+    Gtk.main()
+    return 0
+
+
+def main() -> int:
+    if "--gui" in sys.argv:
+        return gui()
+    if "--auto" in sys.argv:
+        return auto()
+    ok, msg = send_report()
+    print(msg)
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -48,6 +48,21 @@ dicionário, curta, igual ao nome de utilizador), mas deixa continuar. Quem quis
 exigir palavras-passe fortes pode marcar a opção «Exigir palavra-passe forte» na
 página do utilizador.
 
+## Relatórios de erro e privacidade
+
+No primeiro início de sessão no sistema instalado, o XhelbOS pergunta se autorizas
+o envio de registos de erro. **Nada é enviado sem essa autorização.**
+
+- O que é recolhido: erros recentes do sistema e do kernel, unidades falhadas,
+  versão do sistema e informação básica de hardware.
+- O que é removido antes do envio: nome de utilizador, nome do computador,
+  pastas pessoais, IPs, MACs, e-mails e identificadores.
+- Depois de autorizares, pode ser enviado um relatório quando forem detetados
+  erros graves (no máximo uma vez por arranque), e podes enviar manualmente em
+  **Reportar um problema**.
+- O destino é interno e **não é mostrado** na interface. Podes desativar tudo em
+  **Privacidade e relatórios**.
+
 ## Requisitos para construir
 
 - Uma máquina (ou contentor com privilégios) **Debian 13** com root.

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Relatórios de erro
+Comment=Enviar registos de erro autorizados (uma vez por arranque)
+Exec=sh -c "test ! -e /run/live/medium && test -e $HOME/.config/xhelbos/consent.json && /usr/bin/xhelbos-report --auto"
+Icon=xhelbos-logo
+Terminal=false
+NoDisplay=true
+OnlyShowIn=X-Cinnamon;
+X-GNOME-Autostart-enabled=true

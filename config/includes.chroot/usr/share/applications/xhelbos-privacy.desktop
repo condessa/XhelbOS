@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Privacidade e relatórios
+Comment=Autorizar ou desativar o envio de registos de erro
+Exec=/usr/bin/xhelbos-consent --settings
+Icon=xhelbos-logo
+Terminal=false
+Categories=System;Settings;
+Keywords=privacidade;relatórios;logs;erros;

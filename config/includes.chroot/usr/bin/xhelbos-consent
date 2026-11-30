@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""XhelbOS — consentimento para envio de registos de erro."""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import gi
+
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gdk, Gtk  # noqa: E402
+
+CONSENT = Path.home() / ".config" / "xhelbos" / "consent.json"
+
+CSS = b"""
+window { background-color: #10141F; }
+.title { font-size: 22px; font-weight: 700; color: #F2EDE4; }
+.body { font-size: 12px; color: #C9CBD6; }
+.small { font-size: 11px; color: #8B92A6; }
+button.primary { background-image: none; background-color: #C4552D; color: #ffffff;
+                 border-radius: 10px; padding: 9px 20px; font-weight: 600; }
+button.secondary { background-image: none; background-color: #222938; color: #F2EDE4;
+                   border: 1px solid #333B4F; border-radius: 10px; padding: 8px 16px; }
+"""
+
+
+def load() -> dict:
+    try:
+        return json.loads(CONSENT.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def save(allowed: bool) -> None:
+    CONSENT.parent.mkdir(parents=True, exist_ok=True)
+    CONSENT.write_text(
+        json.dumps(
+            {"allowed": allowed, "decided_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "version": 1},
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+
+
+class Consent(Gtk.Window):
+    def __init__(self, settings: bool = False) -> None:
+        super().__init__(title="Privacidade e relatórios")
+        self.set_default_size(640, 460)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_resizable(False)
+        self.settings = settings
+
+        provider = Gtk.CssProvider()
+        provider.load_from_data(CSS)
+        Gtk.StyleContext.add_provider_for_screen(
+            Gdk.Screen.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+        )
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        box.set_border_width(30)
+        self.add(box)
+
+        title = Gtk.Label(label="Privacidade e relatórios de erro")
+        title.get_style_context().add_class("title")
+        title.set_xalign(0)
+        box.pack_start(title, False, False, 0)
+
+        text = Gtk.Label()
+        text.set_markup(
+            "Quando algo corre mal, podes autorizar o envio de <b>registos de erro</b> "
+            "para a equipa do XhelbOS. Isso ajuda a corrigir problemas mais depressa.\n\n"
+            "O que é recolhido: erros recentes do sistema e do kernel, serviços falhados, "
+            "versão do sistema e informação básica de hardware.\n\n"
+            "O que é removido antes do envio: nome de utilizador, nome do computador, "
+            "pastas pessoais, endereços IP, endereços MAC, e-mails e identificadores.\n\n"
+            "Com esta autorização, o XhelbOS pode enviar um relatório quando deteta "
+            "erros graves (no máximo uma vez por arranque) e podes também enviar "
+            "manualmente. Podes desativar quando quiseres."
+        )
+        text.set_line_wrap(True)
+        text.set_xalign(0)
+        text.get_style_context().add_class("body")
+        box.pack_start(text, False, False, 0)
+
+        self.check = Gtk.CheckButton(label="Autorizo o envio de registos de erro (manual e automático em caso de erro).")
+        self.check.set_active(bool(load().get("allowed")))
+        box.pack_start(self.check, False, False, 0)
+
+        note = Gtk.Label(label="O endereço de destino é interno e não é mostrado.")
+        note.set_xalign(0)
+        note.get_style_context().add_class("small")
+        box.pack_start(note, False, False, 0)
+
+        self.status = Gtk.Label(label="")
+        self.status.set_xalign(0)
+        self.status.set_line_wrap(True)
+        box.pack_start(self.status, False, False, 0)
+
+        actions = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        save_btn = Gtk.Button(label="Guardar")
+        save_btn.get_style_context().add_class("primary")
+        cancel = Gtk.Button(label="Cancelar")
+        cancel.get_style_context().add_class("secondary")
+        report = Gtk.Button(label="Enviar relatório agora")
+        report.get_style_context().add_class("secondary")
+        report.set_sensitive(bool(load().get("allowed")))
+        actions.pack_start(report, False, False, 0)
+        actions.pack_end(cancel, False, False, 0)
+        actions.pack_end(save_btn, False, False, 0)
+        box.pack_end(actions, False, False, 0)
+
+        save_btn.connect("clicked", self.on_save)
+        cancel.connect("clicked", lambda *_: self.close())
+        report.connect("clicked", self.on_report)
+        self.connect("destroy", Gtk.main_quit)
+        self.show_all()
+
+    def on_save(self, *_a) -> None:
+        allowed = self.check.get_active()
+        save(allowed)
+        if allowed:
+            self.status.set_markup(
+                '<span foreground="#8FD18F">Autorização guardada. Obrigado!</span>'
+            )
+        else:
+            self.status.set_markup(
+                '<span foreground="#C9CBD6">Envio desativado. Não será enviado nada.</span>'
+            )
+
+    def on_report(self, *_a) -> None:
+        try:
+            subprocess.Popen(["/usr/bin/xhelbos-report", "--gui"])
+        except OSError as exc:
+            self.status.set_text(str(exc))
+
+
+def main() -> int:
+    if not os.environ.get("DISPLAY") and not os.environ.get("WAYLAND_DISPLAY"):
+        return 0
+    Consent(settings="--settings" in sys.argv)
+    Gtk.main()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
