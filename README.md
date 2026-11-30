@@ -59,7 +59,9 @@ sudo ./scripts/build.sh        # ou: make build
 ```
 
 No fim é impresso o caminho, o tamanho e o SHA256 de
-`live-image-amd64.hybrid.iso` (esperado: ~2,5 GB).
+`ChelbOS-01-26-Desktop-amd64.iso` (esperado: ~2,5 GB).
+O nome vem de `--image-name` em `auto/config`; o `build.sh` remove o sufixo
+`.hybrid` que o live-build acrescenta.
 
 ## Testar
 

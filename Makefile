@@ -46,7 +46,7 @@ check:
 	else echo 'listas ok'; fi
 
 test-iso:
-	@ISO=$$(ls -1t ./*.hybrid.iso 2>/dev/null | head -n1); \
+	@ISO=$$(ls -1t ./*.iso 2>/dev/null | head -n1); \
 	if [ -z "$$ISO" ]; then echo "Sem ISO; corre make build" >&2; exit 1; fi; \
 	echo "A arrancar $$ISO (fecha a janela para sair)"; \
 	qemu-system-x86_64 -m 3072 -smp 2 -cdrom "$$ISO" -boot d -vga std

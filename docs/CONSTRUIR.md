@@ -27,8 +27,11 @@ O script sincroniza a arte, corre `lb config` (que usa `auto/config`) e depois
 Resultado esperado:
 
 ```
-live-image-amd64.hybrid.iso
+ChelbOS-01-26-Desktop-amd64.iso
 ```
+
+O live-build gera `ChelbOS-01-26-Desktop-amd64.hybrid.iso` (o `.hybrid` indica
+imagem híbrida BIOS+UEFI); o script remove o sufixo e cria o `.sha256`.
 
 Tempo típico: 20–40 minutos, dependendo da rede e do CPU. Tamanho esperado:
 2,2–2,8 GB.
@@ -53,7 +56,7 @@ cp /usr/share/OVMF/OVMF_VARS.fd /tmp/OVMF_VARS.fd
 qemu-system-x86_64 -m 3072 -smp 2 \
   -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE.fd \
   -drive if=pflash,format=raw,file=/tmp/OVMF_VARS.fd \
-  -cdrom live-image-amd64.hybrid.iso -boot d
+  -cdrom ChelbOS-01-26-Desktop-amd64.iso -boot d
 ```
 
 Lista de verificação:

@@ -22,6 +22,7 @@ lb config noauto \
 	--checksums sha256 \
 	--memtest none \
 	--zsync false \
+	--image-name "ChelbOS-01-26-Desktop" \
 	--iso-application "ChelbOS 1.0 Silves" \
 	--iso-preparer "ChelbOS <https://chelbos.org>" \
 	--iso-publisher "ChelbOS — feito no Algarve" \

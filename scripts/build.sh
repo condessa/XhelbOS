@@ -25,10 +25,14 @@ lb build 2>&1 | tee build.log
 
 ISO="$(ls -1t ./*.hybrid.iso 2>/dev/null | head -n1 || true)"
 if [ -n "${ISO}" ]; then
+	# Nome final sem o sufixo .hybrid do live-build
+	FINAL="${ISO%.hybrid.iso}.iso"
+	mv -f "${ISO}" "${FINAL}"
+	sha256sum "${FINAL}" > "${FINAL}.sha256"
 	echo
-	echo "ISO criada: ${ISO}"
-	echo "Tamanho:    $(du -h "${ISO}" | cut -f1)"
-	echo "SHA256:     $(sha256sum "${ISO}" | cut -d' ' -f1)"
+	echo "ISO criada: ${FINAL}"
+	echo "Tamanho:    $(du -h "${FINAL}" | cut -f1)"
+	echo "SHA256:     $(cut -d' ' -f1 "${FINAL}.sha256")"
 else
 	echo "A construção terminou mas não encontrei a ISO." >&2
 	exit 1
