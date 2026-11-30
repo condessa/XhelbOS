@@ -199,7 +199,10 @@ chelbOS/
    inexistentes ou conflitos.
 2. Validação de sintaxe: YAML do Calamares, JSON dos applets, SVG, shell
    (`shellcheck` quando disponível), `lb config` no ambiente de build.
-3. Build real (`sudo lb build`) e arranque em QEMU/pen USB, verificação de:
+3. Já verificado nesta máquina: resolução de 1342 pacotes sem conflitos, esquema
+   GSettings com `--strict`, e o tema GRUB numa ISO mínima arrancada em QEMU
+   (BIOS, TCG) — menu, fontes, cores e logótipo corretos.
+4. Build real (`sudo lb build`) e arranque em QEMU/pen USB, verificação de:
    login, rede, som, Wi-Fi (se hardware), Firefox, LibreOffice, instalador até ao
    fim, reinício no sistema instalado.
 4. Verificação de que a ISO não contém dados pessoais nem o `.scratch/`.

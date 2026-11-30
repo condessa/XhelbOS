@@ -6,8 +6,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 OUT = Path(__file__).resolve().parent / "ready" / "grub"
-SIZE = 64
-RADIUS = 12
+SIZE = 44
+RADIUS = 10
 FILL = (46, 111, 149, 150)
 BORDER = (232, 176, 75, 235)
 
@@ -23,7 +23,7 @@ def plate() -> Image.Image:
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     im = plate()
-    m = 18
+    m = 12
     pieces = {
         "select_nw.png": (0, 0, m, m),
         "select_n.png": (m, 0, SIZE - m, m),

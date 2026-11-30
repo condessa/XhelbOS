@@ -7,21 +7,21 @@ terminal-font: "Unicode Regular 16"
 
 + label {
     left = 0
-    top = 13%
+    top = 21%
     width = 100%
     align = "center"
     color = "#F2EDE4"
-    font = "Unicode Regular 26"
+    font = "Unicode Regular 28"
     text = "ChelbOS 1.0 «Silves»"
 }
 
 + label {
     left = 0
-    top = 19%
+    top = 26%
     width = 100%
     align = "center"
     color = "#E8B04B"
-    font = "Unicode Regular 14"
+    font = "Unicode Regular 16"
     text = "Feito no Algarve"
 }
 
@@ -30,14 +30,13 @@ terminal-font: "Unicode Regular 16"
     top = 34%
     width = 64%
     height = 42%
-    item_height = 46
-    item_padding = 12
-    item_spacing = 8
-    item_font = "Unicode Regular 16"
-    item_color = "#E8C79A"
-    selected_item_color = "#FFFFFF"
-    selected_item_font = "Unicode Regular 16"
-    selected_item_pixmap_style = "select_*.png"
+    item_height = 48
+    item_padding = 8
+    item_spacing = 10
+    item_font = "Unicode Regular 20"
+    item_color = "#D8D3C8"
+    selected_item_color = "#E8B04B"
+    selected_item_font = "Unicode Regular 20"
 }
 
 + label {
@@ -46,7 +45,7 @@ terminal-font: "Unicode Regular 16"
     width = 100%
     align = "center"
     color = "#9AA1B5"
-    font = "Unicode Regular 14"
+    font = "Unicode Regular 16"
     text = "Experimenta sem instalar · Instala quando quiseres"
 }
 

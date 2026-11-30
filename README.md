@@ -89,8 +89,11 @@ docs/                          desenho, guia de construção e créditos
 Validado:
 
 - Resolução de dependências com `apt` e estado vazio: 159 pacotes diretos,
-  **1337 pacotes** resolvidos sem conflitos, com `Recommends` desligado.
+  **1342 pacotes** resolvidos sem conflitos, com `Recommends` desligado.
 - Sintaxe de todo o YAML do Calamares, dos SVG, dos scripts shell e do Python.
+- Esquema GSettings validado com `glib-compile-schemas --strict`.
+- Tema GRUB construído numa ISO mínima e arrancado em QEMU (BIOS):
+  ![Menu GRUB do ChelbOS](docs/images/grub-chelbos.png)
 - Configuração do live-build de acordo com as opções de `lb config` 20250505.
 
 Ainda por validar (requer root e hardware/VM):

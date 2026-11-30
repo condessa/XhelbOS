@@ -42,6 +42,7 @@ if entries:
 head = """# ChelbOS 1.0 «Silves» — menu de arranque
 set gfxmode=1920x1080,1280x720,auto
 set gfxpayload=keep
+insmod all_video
 if loadfont ($root)/boot/grub/unicode.pf2 ; then
     insmod gfxterm
     insmod png

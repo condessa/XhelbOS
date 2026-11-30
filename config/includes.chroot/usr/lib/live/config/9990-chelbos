@@ -44,6 +44,10 @@ StartupNotify=true
 EOF
 
 chmod 0755 "${HOME_DIR}/Ambiente de Trabalho/Instalar o ChelbOS.desktop"
+
+# Sudo sem palavra-passe apenas na sessão live (não vai para o sistema instalado)
+printf 'chelbos ALL=(ALL) NOPASSWD: ALL\n' > /etc/sudoers.d/90-chelbos-live
+chmod 0440 /etc/sudoers.d/90-chelbos-live
 chown -R "${LIVE_USER}:${LIVE_USER}" "${HOME_DIR}" 2>/dev/null || true
 
 exit 0
