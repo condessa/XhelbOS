@@ -31,7 +31,9 @@ clean:
 
 check:
 	@echo "== ficheiros Python"
-	@find . -name '*.py' -not -path './.scratch/*' -print0 | xargs -0 -n1 python3 -m py_compile
+	@find . -name '*.py' -not -path './.scratch/*' -not -path './chroot/*' \
+		-not -path './binary/*' -not -path './cache/*' -not -path './.build/*' \
+		-print0 | xargs -0 -r -n1 python3 -m py_compile
 	@echo "== YAML do Calamares"
 	@python3 -c "import glob,yaml; [yaml.safe_load(open(f)) for f in glob.glob('config/includes.chroot/etc/calamares/**/*', recursive=True) if f.endswith(('.desc','.conf'))]; print('yaml ok')"
 	@echo "== SVG"

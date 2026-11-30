@@ -26,6 +26,17 @@ inspirada no **Castelo de Silves**, no Algarve.
 O conjunto é intencionalmente enxuto: não traz jogos, IDE, servidores nem suítes
 extra. Tudo isso fica a um clique no *Software*.
 
+## Credenciais
+
+| Onde | Utilizador | Palavra-passe |
+|---|---|---|
+| Sessão live (antes de instalar) | `chelbos` | `live` (entra automaticamente) |
+| Instalador Calamares | — | não há por defeito: crias a tua conta |
+| Sistema instalado | o que escolheste no instalador | a que definiste no instalador |
+
+Na sessão live o `sudo` não pede palavra-passe. No sistema instalado, o `root`
+não tem palavra-passe ativa: usa `sudo` com a conta que criaste.
+
 ## Requisitos para construir
 
 - Uma máquina (ou contentor com privilégios) **Debian 13** com root.

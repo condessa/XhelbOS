@@ -94,6 +94,18 @@ bateria e o relógio. À esquerda, nada — o espaço é teu.</p>
       instalares. Nada é guardado no disco.</li>
 </ul>
 
+<h3>Credenciais</h3>
+<div class="card nota">
+  <p><strong>Sessão live:</strong> utilizador <code>chelbos</code>, palavra-passe
+  <code>live</code>. O sistema entra automaticamente; a palavra-passe só é pedida
+  se bloqueares o ecrã. O <code>sudo</code> não pede palavra-passe.</p>
+  <p><strong>Instalador:</strong> não há conta por defeito — é aí que crias o teu
+  utilizador e a tua palavra-passe. O <code>root</code> fica sem palavra-passe
+  ativa; usa <code>sudo</code>.</p>
+  <p><strong>Sistema instalado:</strong> as credenciais que escolheste no
+  instalador.</p>
+</div>
+
 <h2 id="instalar">2. Instalar o ChelbOS</h2>
 <div class="card nota">
   <p>Na sessão live, abre <strong>Instalar o ChelbOS</strong> (no ambiente de
@@ -175,6 +187,13 @@ desativa a aceleração gráfica durante o arranque.</p>
 <p>Entra na BIOS/UEFI e ativa o arranque USB. Em computadores com
 <strong>Secure Boot</strong>, desativa-o temporariamente na BIOS — a imagem do
 ChelbOS não é assinada.</p>
+<h3>Esqueci-me da palavra-passe</h3>
+<p>Arranca de novo pela pen USB, abre um terminal e monta a partição do sistema
+instalado. Depois define uma nova palavra-passe:</p>
+<pre><code>sudo mount /dev/sdaX /mnt
+sudo chroot /mnt passwd o-teu-utilizador
+reboot</code></pre>
+
 <h3>Sem som</h3>
 <p>Verifica o ícone do som na barra, o dispositivo de saída em
 <em>Preferências → Som</em> e, nos portáteis, a tecla de silêncio.</p>

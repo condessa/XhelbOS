@@ -12,3 +12,17 @@ __pycache__/
 build/
 cache/
 build.log
+
+# Artefactos do live-build (gerados com root)
+binary/
+chroot/
+cache/
+.build/
+*.contents
+*.packages.*
+chroot.files
+binary.modified_timestamps
+config/binary*
+config/chroot*
+config/bootstrap*
+config/common
