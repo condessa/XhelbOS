@@ -5,10 +5,16 @@ Presentation
 {
     id: presentation
 
+    Rectangle {
+        anchors.fill: parent
+        color: "#0C111C"
+        z: -1
+    }
+
     Timer {
         interval: 12000
         repeat: true
-        running: true
+        running: presentation.activatedInCalamares
         onTriggered: presentation.goToNextSlide()
     }
 

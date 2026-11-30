@@ -3,6 +3,9 @@
 set -u
 
 export QT_AUTO_SCREEN_SCALE_FACTOR=1
+# VMs sem aceleração gráfica: evita o ecrã branco no slideshow do Calamares
+export QT_QUICK_BACKEND=software
+export QT_OPENGL=software
 
 if [ "$(id -u)" -eq 0 ]; then
 	exec calamares "$@"
@@ -12,7 +15,7 @@ fi
 if sudo -n true 2>/dev/null; then
 	sudo -n mv /etc/fstab /etc/fstab.orig.calamares 2>/dev/null || true
 	xhost +si:localuser:root >/dev/null 2>&1 || true
-	sudo -E env QT_AUTO_SCREEN_SCALE_FACTOR=1 calamares "$@"
+	sudo -E env QT_AUTO_SCREEN_SCALE_FACTOR=1 QT_QUICK_BACKEND=software QT_OPENGL=software calamares "$@"
 	rc=$?
 	xhost -si:localuser:root >/dev/null 2>&1 || true
 	sudo -n mv /etc/fstab.orig.calamares /etc/fstab 2>/dev/null || true
@@ -22,7 +25,7 @@ fi
 # Alternativa com polkit (sistema instalado ou live sem sudo sem password).
 xhost +si:localuser:root >/dev/null 2>&1 || true
 pkexec env DISPLAY="${DISPLAY:-}" XAUTHORITY="${XAUTHORITY:-}" \
-	QT_AUTO_SCREEN_SCALE_FACTOR=1 calamares "$@"
+	QT_AUTO_SCREEN_SCALE_FACTOR=1 QT_QUICK_BACKEND=software QT_OPENGL=software calamares "$@"
 rc=$?
 xhost -si:localuser:root >/dev/null 2>&1 || true
 exit $rc
