@@ -1,1 +1,3 @@
 
+cd chelbOS
+sudo lb clean --purge && sudo ./scripts/build.sh

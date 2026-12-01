@@ -58,6 +58,10 @@ recomendados (`nvidia-driver`, `broadcom-sta-dkms`) com a tua confirmação.
 - Com Secure Boot ativo, os módulos podem ter de ser assinados.
 - Depois de instalar, reinicia o computador.
 
+No primeiro login com rede, o XhelbOS verifica o hardware e mostra um aviso se
+houver drivers adicionais disponíveis (NVIDIA/Broadcom); a instalação continua a
+ser uma escolha tua.
+
 Também podes instalar manualmente:
 
 ```bash

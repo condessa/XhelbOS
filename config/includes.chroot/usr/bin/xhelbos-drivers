@@ -6,6 +6,7 @@ from __future__ import annotations
 import os
 import re
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -56,6 +57,62 @@ def broadcom_net(text: str) -> str:
         if "[14e4:" in line.lower() and re.search(r"Network|Wireless", line, re.I):
             return line.strip()
     return ""
+
+
+def online() -> bool:
+    try:
+        return subprocess.run(["nm-online", "-q", "-t", "20"], timeout=25).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def check() -> int:
+    """Corre no primeiro login: oferece drivers se houver rede e hardware."""
+    marker = Path.home() / ".config" / "xhelbos" / "drivers-checked"
+    if marker.exists():
+        return 0
+
+    text = pci()
+    nv = nvidia_line(text)
+    bc = broadcom_net(text)
+    missing = []
+    if nv and not installed("nvidia-driver"):
+        missing.append("NVIDIA")
+    if bc and not installed("broadcom-sta-dkms"):
+        missing.append("Broadcom")
+
+    if not missing:
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        marker.touch()
+        return 0
+    if not online():
+        return 0  # tenta outra vez no próximo login, quando houver rede
+
+    dlg = Gtk.MessageDialog(
+        title="Drivers adicionais",
+        modal=True,
+        message_type=Gtk.MessageType.INFO,
+        buttons=Gtk.ButtonsType.NONE,
+        text="Há drivers adicionais disponíveis para o teu hardware.",
+    )
+    dlg.format_secondary_text(
+        "Detetado: " + ", ".join(missing) + ".\n"
+        "Os drivers de terceiros são opcionais e podem ser instalados com a tua confirmação."
+    )
+    dlg.add_button("Agora não", Gtk.ResponseType.CANCEL)
+    dlg.add_button("Abrir Drivers adicionais", Gtk.ResponseType.OK)
+    response = dlg.run()
+    dlg.destroy()
+
+    try:
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        marker.touch()
+    except OSError:
+        pass
+
+    if response == Gtk.ResponseType.OK:
+        subprocess.Popen(["/usr/bin/xhelbos-drivers"])
+    return 0
 
 
 def open_terminal(pkgs: list[str]) -> None:
@@ -189,6 +246,8 @@ class Drivers(Gtk.Window):
 def main() -> int:
     if not os.environ.get("DISPLAY") and not os.environ.get("WAYLAND_DISPLAY"):
         return 0
+    if "--check" in sys.argv:
+        return check()
     Drivers()
     Gtk.main()
     return 0

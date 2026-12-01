@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Drivers adicionais
+Comment=Verificar se há drivers de terceiros disponíveis
+Exec=sh -c "test ! -e /run/live/medium && exec /usr/bin/xhelbos-drivers --check"
+Icon=xhelbos-logo
+Terminal=false
+NoDisplay=true
+OnlyShowIn=X-Cinnamon;
+X-GNOME-Autostart-enabled=true
