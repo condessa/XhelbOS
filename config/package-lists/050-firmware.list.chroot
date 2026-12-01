@@ -3,6 +3,7 @@ firmware-linux
 firmware-iwlwifi
 firmware-realtek
 firmware-atheros
+firmware-mediatek
 firmware-brcm80211
 firmware-misc-nonfree
 firmware-sof-signed

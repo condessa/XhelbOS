@@ -176,13 +176,16 @@ dependências por ti.</p>
 
 <h2 id="perifericos">7. Wi-Fi, Bluetooth e impressoras</h2>
 <ul>
-  <li><strong>Wi-Fi:</strong> os firmwares mais comuns (Intel, Realtek, Atheros,
-      Broadcom) já vêm incluídos. Se a tua placa não aparecer, abre o
-      <em>Software</em> e procura atualizações de firmware.</li>
+  <li><strong>Wi-Fi:</strong> os firmwares mais comuns (Intel, MediaTek, Realtek,
+      Atheros, Broadcom), o <code>wpa_supplicant</code> e a base regulatória já vêm
+      incluídos. Se a placa não aparecer, verifica com <code>rfkill list</code> se
+      está bloqueada e abre o <em>Software</em> para atualizações de firmware.</li>
   <li><strong>Bluetooth:</strong> ícone na barra ou <em>BlueMan</em> no menu.</li>
   <li><strong>Impressoras:</strong> <em>Menu → Preferências → Impressoras</em>.
-      A maioria das impressoras modernas é detetada automaticamente (sem
-      drivers).</li>
+      As impressoras de rede são descobertas automaticamente por
+      <code>cups-browsed</code>/Avahi; as modernas usam IPP sem drivers. Para
+      digitalizadores de rede há o <em>Digitalizador simples</em> com
+      <code>sane-airscan</code>.</li>
   <li><strong>Digitalização:</strong> <em>Digitalizador simples</em>.</li>
 </ul>
 

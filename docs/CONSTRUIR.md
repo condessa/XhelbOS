@@ -95,6 +95,31 @@ Esses dois metapacotes conflituam no Debian. A imagem inclui apenas
 o `grub-install` diretamente. Não voltes a acrescentar `grub-pc` nem
 `grub-efi-amd64` às listas.
 
+### Wi-Fi não aparece / impressoras de rede não são detetadas
+
+Com `--apt-recommends false`, o `NetworkManager` só *recomenda*
+`wpasupplicant` e `wireless-regdb`; sem eles não há Wi-Fi. As listas já incluem
+também `cups-browsed`, `ipp-usb` e `sane-airscan` para impressoras e
+digitalizadores de rede.
+
+Para confirmar no sistema instalado:
+
+```bash
+dpkg -l wpasupplicant wireless-regdb cups-browsed | grep '^ii'
+rfkill list
+nmcli radio wifi
+systemctl status cups-browsed
+```
+
+Correção imediata (sem reinstalar):
+
+```bash
+sudo apt update
+sudo apt install wpasupplicant wireless-regdb cups-browsed ipp-usb sane-airscan
+sudo rfkill unblock wifi
+sudo systemctl restart NetworkManager cups-browsed
+```
+
 ### O build diz «completed successfully» mas não há ISO nova
 
 Sinal de estado inconsistente: o `chroot` ficou só com o debootstrap (poucos

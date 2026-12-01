@@ -19,7 +19,7 @@ inspirada no **Castelo de Silves**, no Algarve.
 | Multimédia | VLC, codecs GStreamer e `libavcodec-extra`, visualizador de PDF (Evince), imagens (EOG) |
 | Sistema | Nemo, terminal, gedit, calculadora, monitor do sistema, gestor de discos, captura de ecrã |
 | Software | GNOME Software com repositórios Debian (PackageKit) e Flathub, Synaptic, GDebi, atualizações automáticas, fwupd |
-| Hardware | firmware Wi-Fi (Intel, Realtek, Atheros, Broadcom), microcódigo Intel/AMD, Bluetooth, impressão, digitalização |
+| Hardware | firmware Wi-Fi (Intel, MediaTek, Realtek, Atheros, Broadcom), `wpa_supplicant` e `wireless-regdb`, microcódigo Intel/AMD, Bluetooth, impressoras de rede (`cups-browsed`) e digitalização (`sane-airscan`) |
 | Instalação | Calamares 3.3 com marca XhelbOS, em português, instalação ao lado / disco inteiro / manual |
 
 ![Boas-vindas do instalador XhelbOS](docs/images/calamares-welcome.png)

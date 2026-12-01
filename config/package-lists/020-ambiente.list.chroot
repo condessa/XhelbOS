@@ -50,6 +50,7 @@ wireplumber
 libspa-0.2-bluetooth
 alsa-utils
 bluez
+wpasupplicant
 blueman
 cups
 cups-pk-helper
@@ -59,3 +60,11 @@ sane-utils
 avahi-daemon
 libnss-mdns
 smbclient
+wireless-regdb
+rfkill
+iw
+cups-browsed
+ipp-usb
+sane-airscan
+avahi-utils
+printer-driver-gutenprint
