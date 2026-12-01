@@ -22,7 +22,7 @@ labels = [
     ("Live system (amd64)", "XhelbOS 12.26 (Silves)"),
     ("Live system, kernel ", "XhelbOS — kernel "),
     (" (fail-safe mode)", " (modo de compatibilidade)"),
-    ("Utilities...", "Utilitários..."),
+    ("Utilities...", "Ferramentas..."),
 ]
 for old, new in labels:
     text = text.replace(old, new)
