@@ -16,3 +16,14 @@ unsquashfs -cat binary/live/filesystem.squashfs \
 
 unsquashfs -l binary/live/filesystem.squashfs \
   | grep 'calamares/branding/xhelbos' | grep -c 'show.qml'   # deve dar 0
+
+  
+  apagar tudas as iso e criar uma nova
+  
+  ls -lh /media/herculano/Ventoy/.Trash-1000/files/
+  
+  rm -rf /media/herculano/Ventoy/.Trash-1000/files/XhelbOS-*
+  
+  cp ~/chelbOS/XhelbOS-12.26-Desktop-amd64.iso /media/herculano/Ventoy/
+sync
+sha256sum /media/herculano/Ventoy/XhelbOS-12.26-Desktop-amd64.iso
