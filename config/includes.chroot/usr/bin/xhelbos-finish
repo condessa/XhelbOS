@@ -6,6 +6,7 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+import time
 
 
 def virt() -> str:
@@ -28,16 +29,36 @@ def eject_media() -> None:
 
 
 def reboot_now() -> None:
-    eject_media()
-    subprocess.run(["sync"], timeout=10)
-    subprocess.run(["systemctl", "-i", "reboot"], timeout=10)
+    # Registo para diagnóstico, caso o botão não reinicie.
+    try:
+        with open("/tmp/xhelbos-finish.log", "a", encoding="utf-8") as log:
+            log.write("reboot pedido\n")
+    except OSError:
+        pass
+
+    try:
+        os.sync()
+    except OSError:
+        pass
+
+    # Não perder tempo com o eject: o utilizador já removeu o meio.
+    commands = (
+        ["/usr/bin/systemctl", "reboot", "--force", "--force", "--no-block"],
+        ["/sbin/reboot", "-f"],
+        ["/usr/sbin/reboot", "-f"],
+    )
+    for cmd in commands:
+        try:
+            subprocess.run(cmd, timeout=8)
+        except (OSError, subprocess.SubprocessError):
+            continue
 
 
 def gui() -> int:
     import gi
 
     gi.require_version("Gtk", "3.0")
-    from gi.repository import Gdk, Gtk
+    from gi.repository import Gdk, GLib, Gtk
 
     css = b"""
     window { background-color: #10141F; }
@@ -104,7 +125,8 @@ def gui() -> int:
 
     def on_restart(*_a) -> None:
         restart.set_sensitive(False)
-        reboot_now()
+        restart.set_label("A reiniciar…")
+        GLib.idle_add(reboot_now)
 
     restart.connect("clicked", on_restart)
     close.connect("clicked", lambda *_: win.close())

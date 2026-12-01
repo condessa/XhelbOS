@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Ligações de rede
+Comment=Configurar Wi-Fi, VPN e rede com fios
+Exec=nm-connection-editor
+Icon=network-wireless
+Terminal=false
+Categories=Network;Settings;
+Keywords=wifi;rede;network;

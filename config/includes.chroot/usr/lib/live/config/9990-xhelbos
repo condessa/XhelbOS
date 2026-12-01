@@ -45,6 +45,18 @@ EOF
 
 chmod 0755 "${HOME_DIR}/Ambiente de Trabalho/Instalar o XhelbOS.desktop"
 
+cat > "${HOME_DIR}/Ambiente de Trabalho/Ligar à rede.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Ligar à rede
+Comment=Configurar Wi-Fi ou rede com fios
+Exec=nm-connection-editor
+Icon=network-wireless
+Terminal=false
+Categories=Network;
+EOF
+chmod 0755 "${HOME_DIR}/Ambiente de Trabalho/Ligar à rede.desktop"
+
 # Sudo sem palavra-passe apenas na sessão live (não vai para o sistema instalado)
 printf 'xhelbos ALL=(ALL) NOPASSWD: ALL\n' > /etc/sudoers.d/90-xhelbos-live
 chmod 0440 /etc/sudoers.d/90-xhelbos-live

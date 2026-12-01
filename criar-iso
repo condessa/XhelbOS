@@ -1,3 +1,18 @@
 
-cd chelbOS
+
+cd ~/chelbOS
 sudo lb clean --purge && sudo ./scripts/build.sh
+
+
+depois para confirmar a build
+
+ls -lh XhelbOS-12.26-Desktop-amd64.iso*
+grep -c '^Package:' chroot/var/lib/dpkg/status        # ~1800
+
+grep -E '^(user-setup|wpasupplicant|wireless-regdb|cups-browsed|dkms|linux-headers-amd64)\t' chroot.packages.live
+
+unsquashfs -cat binary/live/filesystem.squashfs \
+  etc/calamares/branding/xhelbos/branding.desc | grep -A4 '^slideshow'
+
+unsquashfs -l binary/live/filesystem.squashfs \
+  | grep 'calamares/branding/xhelbos' | grep -c 'show.qml'   # deve dar 0

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Ligar à rede
+Comment=Abrir a configuração de rede se não houver ligação
+Exec=sh -c "test -e /run/live/medium && (nm-online -q -t 10 || exec nm-connection-editor)"
+Icon=network-wireless
+Terminal=false
+NoDisplay=true
+OnlyShowIn=X-Cinnamon;
+X-GNOME-Autostart-enabled=true

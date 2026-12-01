@@ -149,6 +149,12 @@ class Welcome(Gtk.Window):
             install.connect("clicked", self.on_install)
             card.pack_start(install, False, False, 0)
 
+        if is_live():
+            net = Gtk.Button(label="Ligar à rede")
+            net.get_style_context().add_class("secondary")
+            net.connect("clicked", self.on_network)
+            card.pack_start(net, False, False, 0)
+
         actions = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         try_now = Gtk.Button(label="Experimentar agora")
         try_now.get_style_context().add_class("secondary")
@@ -168,6 +174,12 @@ class Welcome(Gtk.Window):
 
         self.connect("destroy", Gtk.main_quit)
         self.show_all()
+
+    def on_network(self, *_args) -> None:
+        try:
+            subprocess.Popen(["nm-connection-editor"])
+        except OSError:
+            pass
 
     def on_install(self, *_args) -> None:
         self.hide()
