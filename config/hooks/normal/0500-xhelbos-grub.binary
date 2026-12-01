@@ -18,10 +18,11 @@ text = open(path, encoding="utf-8").read()
 labels = [
     ("Live system (autodetect) (fail-safe mode)", "XhelbOS — deteção automática (modo de compatibilidade)"),
     ("Live system (autodetect)", "XhelbOS — deteção automática"),
-    ("Live system (amd64 fail-safe mode)", "XhelbOS 12.26 «Silves» — modo de compatibilidade"),
-    ("Live system (amd64)", "XhelbOS 12.26 «Silves»"),
+    ("Live system (amd64 fail-safe mode)", "XhelbOS 12.26 (Silves) - modo de compatibilidade"),
+    ("Live system (amd64)", "XhelbOS 12.26 (Silves)"),
     ("Live system, kernel ", "XhelbOS — kernel "),
     (" (fail-safe mode)", " (modo de compatibilidade)"),
+    ("Utilities...", "Utilitários..."),
 ]
 for old, new in labels:
     text = text.replace(old, new)
@@ -40,17 +41,6 @@ if entries:
     install_added = True
 
 head = """# XhelbOS 12.26 «Silves» — menu de arranque
-set gfxmode=1024x768,800x600,640x480,auto
-set gfxpayload=keep
-insmod all_video
-insmod png
-insmod gfxterm
-if loadfont /boot/grub/unicode.pf2 ; then
-    if terminal_output gfxterm ; then
-        set theme=/boot/grub/themes/xhelbos/theme.txt
-        export theme
-    fi
-fi
 set default=0
 set timeout=10
 
@@ -59,9 +49,9 @@ open(path, "w", encoding="utf-8").write(head + text)
 print(f"GRUB: {len(entries)} entradas, instalação adicionada: {install_added}")
 PY
 
-# O live-build acrescenta "source /boot/grub/config.cfg", que carrega o tema
-# e o splash Debian e sobrepõe o tema XhelbOS. Removemos essa linha.
-sed -i '/^source \/boot\/grub\/config.cfg$/d' "${GRUB}"
+# Mantemos o tema/modo gráfico do live-build (que já funcionava neste PC) e
+# substituímos apenas a imagem de fundo por uma sem marca Debian.
+cp -f boot/grub/themes/xhelbos/splash.png boot/grub/splash.png
 
 # Metadados do disco (usados pelo arranque EFI para encontrar a raiz)
 printf 'XhelbOS 12.26 "Silves" - amd64\n' > .disk/info

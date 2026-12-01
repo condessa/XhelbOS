@@ -61,6 +61,7 @@ install -m 0644 "${READY}/glow.png" "${CH}/usr/share/plymouth/themes/xhelbos/glo
 
 # GRUB
 install -m 0644 "${READY}/grub-background.png" "${BIN}/boot/grub/themes/xhelbos/background.png"
+install -m 0644 "${READY}/grub-splash.png" "${BIN}/boot/grub/themes/xhelbos/splash.png"
 for sel in "${READY}"/grub/select_*.png; do
 	install -m 0644 "$sel" "${BIN}/boot/grub/themes/xhelbos/$(basename "$sel")"
 done
