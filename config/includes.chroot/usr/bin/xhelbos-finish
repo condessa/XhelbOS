@@ -28,30 +28,37 @@ def eject_media() -> None:
             continue
 
 
-def reboot_now() -> None:
-    # Registo para diagnóstico, caso o botão não reinicie.
-    try:
-        with open("/tmp/xhelbos-finish.log", "a", encoding="utf-8") as log:
-            log.write("reboot pedido\n")
-    except OSError:
-        pass
+def reboot_now() -> bool:
+    def log(msg: str) -> None:
+        try:
+            with open("/tmp/xhelbos-finish.log", "a", encoding="utf-8") as fh:
+                fh.write(msg + "\n")
+        except OSError:
+            pass
 
+    log(f"reboot pedido euid={os.geteuid()}")
     try:
         os.sync()
     except OSError:
         pass
 
-    # Não perder tempo com o eject: o utilizador já removeu o meio.
-    commands = (
-        ["/usr/bin/systemctl", "reboot", "--force", "--force", "--no-block"],
+    # O utilizador já removeu o meio; reiniciar imediatamente.
+    base = [
+        ["/usr/bin/systemctl", "--no-block", "--force", "--force", "reboot"],
         ["/sbin/reboot", "-f"],
         ["/usr/sbin/reboot", "-f"],
-    )
+    ]
+    commands = list(base)
+    if os.geteuid() != 0:
+        commands = [["sudo", "-n"] + c for c in base] + [["pkexec"] + c for c in base] + commands
+
     for cmd in commands:
         try:
-            subprocess.run(cmd, timeout=8)
-        except (OSError, subprocess.SubprocessError):
-            continue
+            res = subprocess.run(cmd, timeout=8)
+            log(f"{cmd} -> {res.returncode}")
+        except (OSError, subprocess.SubprocessError) as exc:
+            log(f"{cmd} -> {exc}")
+    return False
 
 
 def gui() -> int:
@@ -123,10 +130,27 @@ def gui() -> int:
     actions.pack_end(restart, False, False, 0)
     box.pack_end(actions, False, False, 0)
 
+    status = Gtk.Label(label="")
+    status.set_xalign(0)
+    status.set_line_wrap(True)
+    status.get_style_context().add_class("aviso")
+    box.pack_start(status, False, False, 0)
+
+    def do_reboot() -> None:
+        ok = reboot_now()
+        if not ok:
+            restart.set_sensitive(True)
+            restart.set_label("Tentar novamente")
+            status.set_text(
+                "Não foi possível reiniciar automaticamente. "
+                "Abre um terminal e corre:  sudo reboot -f"
+            )
+
     def on_restart(*_a) -> None:
         restart.set_sensitive(False)
         restart.set_label("A reiniciar…")
-        GLib.idle_add(reboot_now)
+        status.set_text("A pedir o reinício…")
+        GLib.idle_add(do_reboot)
 
     restart.connect("clicked", on_restart)
     close.connect("clicked", lambda *_: win.close())

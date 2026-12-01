@@ -2,7 +2,7 @@
 Type=Application
 Name=Drivers adicionais
 Comment=Verificar se há drivers de terceiros disponíveis
-Exec=sh -c "test ! -e /run/live/medium && exec /usr/bin/xhelbos-drivers --check"
+Exec=sh -c "test ! -e /run/live/medium && test -e $HOME/.config/xhelbos/consent.json && exec /usr/bin/xhelbos-drivers --check"
 Icon=xhelbos-logo
 Terminal=false
 NoDisplay=true

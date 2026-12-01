@@ -90,7 +90,7 @@ def check() -> int:
 
     dlg = Gtk.MessageDialog(
         title="Drivers adicionais",
-        modal=True,
+        modal=False,
         message_type=Gtk.MessageType.INFO,
         buttons=Gtk.ButtonsType.NONE,
         text="Há drivers adicionais disponíveis para o teu hardware.",

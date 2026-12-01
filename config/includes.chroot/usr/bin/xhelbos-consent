@@ -51,7 +51,7 @@ def save(allowed: bool) -> None:
 class Consent(Gtk.Window):
     def __init__(self, settings: bool = False) -> None:
         super().__init__(title="Privacidade e relatórios")
-        self.set_default_size(640, 460)
+        self.set_default_size(720, 580)
         self.set_position(Gtk.WindowPosition.CENTER)
         self.set_resizable(False)
         self.settings = settings
@@ -86,7 +86,11 @@ class Consent(Gtk.Window):
         text.set_line_wrap(True)
         text.set_xalign(0)
         text.get_style_context().add_class("body")
-        box.pack_start(text, False, False, 0)
+        scroller = Gtk.ScrolledWindow()
+        scroller.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        scroller.set_min_content_height(250)
+        scroller.add(text)
+        box.pack_start(scroller, True, True, 0)
 
         self.check = Gtk.CheckButton(label="Autorizo o envio de registos de erro (manual e automático em caso de erro).")
         self.check.set_active(bool(load().get("allowed")))
@@ -122,8 +126,17 @@ class Consent(Gtk.Window):
         self.show_all()
 
     def on_save(self, *_a) -> None:
+        try:
+            with open("/tmp/xhelbos-consent.log", "a", encoding="utf-8") as log:
+                log.write("guardar\n")
+        except OSError:
+            pass
         allowed = self.check.get_active()
-        save(allowed)
+        try:
+            save(allowed)
+        except OSError as exc:
+            self.status.set_text(f"Não foi possível guardar: {exc}")
+            return
         if allowed:
             self.status.set_markup(
                 '<span foreground="#8FD18F">Autorização guardada. Obrigado!</span>'
