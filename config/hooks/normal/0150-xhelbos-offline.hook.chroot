@@ -1,0 +1,14 @@
+#!/bin/bash
+# Guarda .deb essenciais na imagem para instalação offline (Wi-Fi/impressoras).
+set -u
+
+DIR=/var/cache/xhelbos/offline
+mkdir -p "$DIR"
+cd "$DIR" || exit 0
+
+for pkg in wpasupplicant wireless-regdb rfkill cups-browsed ipp-usb sane-airscan; do
+	apt-get download "$pkg" >/dev/null 2>&1 || true
+done
+
+chmod 0644 "$DIR"/*.deb 2>/dev/null || true
+exit 0
