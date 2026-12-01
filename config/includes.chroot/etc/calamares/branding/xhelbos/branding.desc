@@ -14,11 +14,11 @@ strings:
     versionedName:       XhelbOS 12.26 «Silves»
     shortVersionedName:  XhelbOS 12.26
     bootloaderEntryName: XhelbOS
-    productUrl:          https://xhelbos.org
-    supportUrl:          https://xhelbos.org/ajuda
-    knownIssuesUrl:      https://xhelbos.org/issues
-    releaseNotesUrl:     https://xhelbos.org/notas
-    donateUrl:           https://xhelbos.org/contribuir
+    productUrl:          https://hcsoftware.pt
+    supportUrl:          https://hcsoftware.pt/ajuda
+    knownIssuesUrl:      https://hcsoftware.pt/issues
+    releaseNotesUrl:     https://hcsoftware.pt/notas
+    donateUrl:           https://hcsoftware.pt/contribuir
 
 sidebar: widget
 navigation: widget

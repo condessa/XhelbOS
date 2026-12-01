@@ -56,5 +56,5 @@ terminal-font: "Unicode Regular 16"
     align = "center"
     color = "#6F7688"
     font = "Unicode Regular 12"
-    text = "XhelbOS 12.26 · Debian 13 · xhelbos.org"
+    text = "XhelbOS 12.26 · Debian 13 · HCsoftware"
 }

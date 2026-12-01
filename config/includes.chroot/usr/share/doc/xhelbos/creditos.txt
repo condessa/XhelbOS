@@ -11,4 +11,4 @@ Base: Debian GNU/Linux 13 (trixie) — https://debian.org
 Cinnamon, Calamares, GRUB, Plymouth, LightDM, Papirus, Inter, Adwaita.
 
 Manual completo: /usr/share/doc/xhelbos/manual/index.html
-Sítio do projeto: https://xhelbos.org
+Sítio do projeto: HCsoftware

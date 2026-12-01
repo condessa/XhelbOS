@@ -28,7 +28,7 @@ def main() -> None:
     d.text((x, 82), "amd64", font=font("SemiBold", 28), fill=(242, 237, 228))
     d.text((x, 138), "Desktop · Cinnamon 6.4", font=font("SemiBold", 18), fill=(232, 176, 75))
     d.text((x, 166), "Base estável · feito no Algarve", font=font("Regular", 13), fill=(200, 203, 214))
-    d.text((x, 188), "xhelbos.org", font=font("Regular", 13), fill=(140, 146, 163))
+    d.text((x, 188), "HCsoftware", font=font("Regular", 13), fill=(140, 146, 163))
 
     bg.save(ROOT / "ready" / "grub-splash.png", "PNG", optimize=True)
     print("splash GRUB gerado")

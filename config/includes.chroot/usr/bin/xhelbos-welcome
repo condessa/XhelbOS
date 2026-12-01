@@ -167,7 +167,7 @@ class Welcome(Gtk.Window):
         actions.pack_start(manual, True, True, 0)
         card.pack_start(actions, False, False, 0)
 
-        footer = Gtk.Label(label="XhelbOS 12.26 «Silves» · feito no Algarve · xhelbos.org")
+        footer = Gtk.Label(label="XhelbOS 12.26 «Silves» · feito no Algarve · HCsoftware")
         footer.get_style_context().add_class("version")
         footer.set_xalign(0)
         outer.pack_end(footer, False, False, 0)
