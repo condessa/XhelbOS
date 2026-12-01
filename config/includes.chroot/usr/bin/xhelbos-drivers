@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+"""XhelbOS — instalação de drivers de terceiros (NVIDIA/Broadcom)."""
+
+from __future__ import annotations
+
+import os
+import re
+import subprocess
+import tempfile
+from pathlib import Path
+
+import gi
+
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gdk, Gtk  # noqa: E402
+
+CSS = b"""
+window { background-color: #10141F; }
+.title { font-size: 22px; font-weight: 700; color: #F2EDE4; }
+.body { font-size: 12px; color: #C9CBD6; }
+.aviso { font-size: 11px; color: #E8B04B; }
+.card { background-color: #161B28; border: 1px solid #262D3E; border-radius: 12px; padding: 14px; }
+button.primary { background-image: none; background-color: #C4552D; color: #ffffff;
+                 border-radius: 10px; padding: 8px 16px; font-weight: 600; }
+button.secondary { background-image: none; background-color: #222938; color: #F2EDE4;
+                   border: 1px solid #333B4F; border-radius: 10px; padding: 7px 14px; }
+"""
+
+
+def run(cmd: list[str], timeout: int = 10) -> str:
+    try:
+        out = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        return (out.stdout or "").strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def installed(pkg: str) -> bool:
+    out = run(["dpkg-query", "-W", "-f=${Status}", pkg])
+    return "install ok installed" in out
+
+
+def pci() -> str:
+    return run(["lspci", "-nn"])
+
+
+def nvidia_line(text: str) -> str:
+    for line in text.splitlines():
+        if "[10de:" in line.lower() and re.search(r"VGA|3D|Display", line, re.I):
+            return line.strip()
+    return ""
+
+
+def broadcom_net(text: str) -> str:
+    for line in text.splitlines():
+        if "[14e4:" in line.lower() and re.search(r"Network|Wireless", line, re.I):
+            return line.strip()
+    return ""
+
+
+def open_terminal(pkgs: list[str]) -> None:
+    script = tempfile.NamedTemporaryFile(
+        "w", suffix=".sh", prefix="xhelbos-driver-", delete=False
+    )
+    script.write(
+        "#!/bin/bash\n"
+        "sudo apt update\n"
+        + (f"sudo apt install -y {' '.join(pkgs)}\n" if pkgs else "")
+        + "echo\n"
+        "read -n 1 -r -p 'Prime Enter para fechar...'\n"
+    )
+    script.close()
+    os.chmod(script.name, 0o755)
+    try:
+        subprocess.Popen(["x-terminal-emulator", "-e", script.name])
+    except OSError:
+        subprocess.Popen(["pkexec", "bash", script.name])
+
+
+class Drivers(Gtk.Window):
+    def __init__(self) -> None:
+        super().__init__(title="Drivers adicionais")
+        self.set_default_size(700, 520)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_resizable(False)
+
+        provider = Gtk.CssProvider()
+        provider.load_from_data(CSS)
+        Gtk.StyleContext.add_provider_for_screen(
+            Gdk.Screen.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+        )
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        box.set_border_width(28)
+        self.add(box)
+
+        title = Gtk.Label(label="Drivers adicionais")
+        title.get_style_context().add_class("title")
+        title.set_xalign(0)
+        box.pack_start(title, False, False, 0)
+
+        intro = Gtk.Label()
+        intro.set_markup(
+            "Alguns componentes precisam de drivers <b>de terceiros</b> (software "
+            "fechado) para funcionar na totalidade: placas NVIDIA, Wi-Fi Broadcom, etc.\n"
+            "A instalação é opcional e feita com o teu consentimento."
+        )
+        intro.set_line_wrap(True)
+        intro.set_xalign(0)
+        intro.get_style_context().add_class("body")
+        box.pack_start(intro, False, False, 0)
+
+        text = pci()
+        nv = nvidia_line(text)
+        bc = broadcom_net(text)
+
+        if nv:
+            box.pack_start(self.card_gpu(nv), False, False, 0)
+        if bc:
+            box.pack_start(self.card_wifi(bc), False, False, 0)
+        if not nv and not bc:
+            lbl = Gtk.Label(label="Não foi detetado hardware que precise de drivers proprietários.")
+            lbl.set_xalign(0)
+            lbl.get_style_context().add_class("body")
+            box.pack_start(lbl, False, False, 0)
+
+        warn = Gtk.Label()
+        warn.set_markup(
+            "<b>Aviso:</b> drivers de terceiros são software fechado; podem afetar a "
+            "estabilidade e, com Secure Boot ativo, podem exigir assinatura de módulos. "
+            "Depois de instalar, reinicia o computador."
+        )
+        warn.set_line_wrap(True)
+        warn.set_xalign(0)
+        warn.get_style_context().add_class("aviso")
+        box.pack_start(warn, False, False, 0)
+
+        actions = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        refresh = Gtk.Button(label="Atualizar lista de pacotes")
+        refresh.get_style_context().add_class("secondary")
+        close = Gtk.Button(label="Fechar")
+        close.get_style_context().add_class("secondary")
+        actions.pack_start(refresh, False, False, 0)
+        actions.pack_end(close, False, False, 0)
+        box.pack_end(actions, False, False, 0)
+
+        refresh.connect("clicked", lambda *_: open_terminal([]))
+        close.connect("clicked", lambda *_: self.close())
+        self.connect("destroy", Gtk.main_quit)
+        self.show_all()
+
+    def card_gpu(self, line: str) -> Gtk.Widget:
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        card.get_style_context().add_class("card")
+        name = Gtk.Label(label="Gráfica detetada:\n" + line)
+        name.set_xalign(0)
+        name.set_line_wrap(True)
+        card.pack_start(name, False, False, 0)
+        if installed("nvidia-driver"):
+            status = Gtk.Label(label="Driver NVIDIA proprietário já instalado.")
+            status.set_xalign(0)
+            card.pack_start(status, False, False, 0)
+        else:
+            btn = Gtk.Button(label="Instalar driver NVIDIA proprietário")
+            btn.get_style_context().add_class("primary")
+            btn.connect("clicked", lambda *_: open_terminal(["nvidia-driver"]))
+            card.pack_start(btn, False, False, 0)
+        return card
+
+    def card_wifi(self, line: str) -> Gtk.Widget:
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        card.get_style_context().add_class("card")
+        name = Gtk.Label(label="Wi-Fi detetado:\n" + line)
+        name.set_xalign(0)
+        name.set_line_wrap(True)
+        card.pack_start(name, False, False, 0)
+        if installed("broadcom-sta-dkms"):
+            status = Gtk.Label(label="Driver Broadcom já instalado.")
+            status.set_xalign(0)
+            card.pack_start(status, False, False, 0)
+        else:
+            btn = Gtk.Button(label="Instalar driver Broadcom (broadcom-sta-dkms)")
+            btn.get_style_context().add_class("primary")
+            btn.connect("clicked", lambda *_: open_terminal(["broadcom-sta-dkms"]))
+            card.pack_start(btn, False, False, 0)
+        return card
+
+
+def main() -> int:
+    if not os.environ.get("DISPLAY") and not os.environ.get("WAYLAND_DISPLAY"):
+        return 0
+    Drivers()
+    Gtk.main()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

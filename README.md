@@ -48,6 +48,24 @@ dicionário, curta, igual ao nome de utilizador), mas deixa continuar. Quem quis
 exigir palavras-passe fortes pode marcar a opção «Exigir palavra-passe forte» na
 página do utilizador.
 
+## Drivers de terceiros
+
+O componente **non-free** está ativo e há uma aplicação **Drivers adicionais**
+no menu. Deteta placas NVIDIA e Wi-Fi Broadcom e instala os pacotes
+recomendados (`nvidia-driver`, `broadcom-sta-dkms`) com a tua confirmação.
+
+- Os drivers são software fechado; podem afetar a estabilidade.
+- Com Secure Boot ativo, os módulos podem ter de ser assinados.
+- Depois de instalar, reinicia o computador.
+
+Também podes instalar manualmente:
+
+```bash
+sudo apt update
+sudo apt install nvidia-driver          # NVIDIA
+sudo apt install broadcom-sta-dkms      # Broadcom
+```
+
 ## Relatórios de erro e privacidade
 
 No primeiro início de sessão no sistema instalado, o XhelbOS pergunta se autorizas

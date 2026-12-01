@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Drivers adicionais
+Comment=Instalar drivers de terceiros (NVIDIA, Broadcom)
+Exec=/usr/bin/xhelbos-drivers
+Icon=xhelbos-logo
+Terminal=false
+Categories=System;Settings;
+Keywords=drivers;nvidia;broadcom;wifi;

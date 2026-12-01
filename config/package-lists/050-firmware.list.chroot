@@ -6,6 +6,7 @@ firmware-atheros
 firmware-mediatek
 firmware-brcm80211
 firmware-misc-nonfree
+firmware-nvidia-graphics
 firmware-sof-signed
 intel-microcode
 amd64-microcode

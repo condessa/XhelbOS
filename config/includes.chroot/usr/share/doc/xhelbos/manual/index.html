@@ -211,7 +211,19 @@ reboot</code></pre>
 <p>Abre <em>Monitor do sistema</em> e vê o que consome CPU ou memória.
 Fecha aplicações que não usas e reinicia.</p>
 
-<h2 id="relatorios">9. Relatórios de erro e privacidade</h2>
+<h2 id="drivers">9. Drivers de terceiros</h2>
+<p>Para hardware que precisa de drivers proprietários (por exemplo NVIDIA ou
+Wi-Fi Broadcom), abre <em>Drivers adicionais</em> no menu. A aplicação deteta o
+hardware e instala o pacote recomendado, com a tua confirmação.</p>
+<ul>
+  <li>Os drivers são software fechado e podem afetar a estabilidade.</li>
+  <li>Com Secure Boot ativo, pode ser necessário assinar os módulos.</li>
+  <li>Depois de instalar, reinicia o computador.</li>
+  <li>Alternativa: <code>sudo apt install nvidia-driver</code> ou
+      <code>sudo apt install broadcom-sta-dkms</code>.</li>
+</ul>
+
+<h2 id="relatorios">10. Relatórios de erro e privacidade</h2>
 <p>No primeiro início de sessão o XhelbOS pergunta se autorizas o envio de
 registos de erro. Nada é enviado sem essa autorização.</p>
 <ul>
@@ -226,7 +238,7 @@ registos de erro. Nada é enviado sem essa autorização.</p>
       <em>Privacidade e relatórios</em>.</li>
 </ul>
 
-<h2 id="seguranca">10. Segurança e cópias de segurança</h2>
+<h2 id="seguranca">11. Segurança e cópias de segurança</h2>
 <ul>
   <li>As atualizações de segurança são instaladas automaticamente.</li>
   <li><strong>Firewall:</strong> <em>Configuração da firewall</em> (gufw).
@@ -236,7 +248,7 @@ registos de erro. Nada é enviado sem essa autorização.</p>
       pasta pessoal para um disco externo.</li>
 </ul>
 
-<h2 id="sobre">11. Sobre o projeto</h2>
+<h2 id="sobre">12. Sobre o projeto</h2>
 <p>O XhelbOS é uma distribuição independente baseada no <strong>Debian 13
 (trixie)</strong>, com o ambiente Cinnamon e um conjunto de aplicações
 escolhido para quem chega do Windows. O nome vem de Xhelb, e a identidade
