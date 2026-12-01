@@ -239,18 +239,6 @@ def main() -> None:
     brand = READY / "calamares"
     brand.mkdir(exist_ok=True)
     welcome(brand / "welcome.png", (900, 520))
-    # diapositivos gerados por branding/slides.py
-    # slide(brand / "slide1.png", (480, 270), "Tudo no seu lugar",
-          "A barra em baixo, o menu ao centro, os programas onde esperas.",
-          (0.5, 0.45), TERRACOTA)
-    # diapositivos gerados por branding/slides.py
-    # slide(brand / "slide2.png", (480, 270), "Já trazes o essencial",
-          "Navegador, escritório, correio e multimédia — prontos a usar.",
-          (0.4, 0.6), (46, 111, 149))
-    # diapositivos gerados por branding/slides.py
-    # slide(brand / "slide3.png", (480, 270), "Feito para durar",
-          "Base Debian 13, atualizações de segurança, sem terminal obrigatório.",
-          (0.6, 0.4), OURO)
 
     print("Imagens fotográficas geradas em", READY)
 
