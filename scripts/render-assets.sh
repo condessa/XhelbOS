@@ -26,6 +26,9 @@ done
 	-o branding/png/xhelbos-logo-horizontal.png
 "$RSVG" -w 256 -h 256 branding/svg/xhelbos-symbol.svg -o branding/png/xhelbos-logo-256.png
 
+echo "==> A gerar diapositivos do instalador (imagens_splash)"
+python3 branding/slides.py
+
 echo "==> A gerar imagens 9-slice do menu GRUB"
 python3 branding/grub_theme.py
 
