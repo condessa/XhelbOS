@@ -1,0 +1,5 @@
+lspci -nnk | grep -iA3 -E 'network|wireless'
+rfkill list
+nmcli device status
+nmcli radio
+dmesg | grep -iE 'firmware|iwlwifi|mt79|brcm|rtw|ath'

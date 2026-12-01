@@ -61,6 +61,27 @@ def reboot_now() -> bool:
     return False
 
 
+def poweroff_now() -> bool:
+    try:
+        os.sync()
+    except OSError:
+        pass
+    base = [
+        ["/usr/bin/systemctl", "--no-block", "--force", "--force", "poweroff"],
+        ["/sbin/poweroff", "-f"],
+        ["/usr/sbin/poweroff", "-f"],
+    ]
+    commands = list(base)
+    if os.geteuid() != 0:
+        commands = [["sudo", "-n"] + c for c in base] + base
+    for cmd in commands:
+        try:
+            subprocess.run(cmd, timeout=8)
+        except (OSError, subprocess.SubprocessError):
+            continue
+    return False
+
+
 def gui() -> int:
     import gi
 
@@ -100,8 +121,9 @@ def gui() -> int:
     body = Gtk.Label()
     body.set_markup(
         "O XhelbOS foi instalado.\n\n"
-        "<b>Remove o disco de instalação antes de reiniciar.</b> Se não o fizeres, "
-        "o computador pode voltar a arrancar o instalador em vez do sistema novo."
+        "<b>Desliga o computador primeiro.</b> Só depois de estar desligado é que "
+        "deves remover o disco de instalação. Se o retirares com o sistema live a "
+        "correr, o sistema perde o disco e pode não desligar corretamente."
     )
     body.set_line_wrap(True)
     body.set_xalign(0)
@@ -111,8 +133,8 @@ def gui() -> int:
     hint = Gtk.Label()
     if virt() == "oracle":
         hint.set_markup(
-            "<b>Na VirtualBox:</b> menu <i>Dispositivos → Unidades Ópticas → "
-            "Remover disco da unidade virtual</i>."
+            "<b>Na VirtualBox:</b> desliga a VM, vai a <i>Definições → Armazenamento</i> "
+            "e remove a ISO com a máquina desligada. Só depois a ligues outra vez."
         )
     else:
         hint.set_markup("<b>Remove a pen USB ou o DVD</b> e só depois reinicia.")
@@ -122,12 +144,15 @@ def gui() -> int:
     box.pack_start(hint, False, False, 0)
 
     actions = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-    restart = Gtk.Button(label="Reiniciar agora")
-    restart.get_style_context().add_class("primary")
+    shutdown = Gtk.Button(label="Desligar agora")
+    shutdown.get_style_context().add_class("primary")
+    restart = Gtk.Button(label="Reiniciar")
+    restart.get_style_context().add_class("secondary")
     close = Gtk.Button(label="Fechar")
     close.get_style_context().add_class("secondary")
     actions.pack_end(close, False, False, 0)
     actions.pack_end(restart, False, False, 0)
+    actions.pack_start(shutdown, False, False, 0)
     box.pack_end(actions, False, False, 0)
 
     status = Gtk.Label(label="")
@@ -146,13 +171,22 @@ def gui() -> int:
                 "Abre um terminal e corre:  sudo reboot -f"
             )
 
+    def on_shutdown(*_a) -> None:
+        shutdown.set_sensitive(False)
+        restart.set_sensitive(False)
+        shutdown.set_label("A desligar…")
+        status.set_text("A desligar. Remove a ISO só depois de a máquina estar desligada.")
+        GLib.idle_add(poweroff_now)
+
     def on_restart(*_a) -> None:
         restart.set_sensitive(False)
+        shutdown.set_sensitive(False)
         restart.set_label("A reiniciar…")
         status.set_text("A pedir o reinício…")
         GLib.idle_add(do_reboot)
 
     restart.connect("clicked", on_restart)
+    shutdown.connect("clicked", on_shutdown)
     close.connect("clicked", lambda *_: win.close())
     win.connect("destroy", Gtk.main_quit)
     win.show_all()
