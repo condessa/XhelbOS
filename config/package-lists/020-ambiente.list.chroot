@@ -68,6 +68,5 @@ ipp-usb
 sane-airscan
 avahi-utils
 printer-driver-gutenprint
-nvidia-detect
 dkms
 linux-headers-amd64
