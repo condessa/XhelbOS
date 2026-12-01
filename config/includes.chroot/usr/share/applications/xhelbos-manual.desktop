@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Manual do XhelbOS
+Comment=Guia de primeiros passos, Wi-Fi, impressoras e programas
+Exec=xdg-open /usr/share/doc/xhelbos/manual/index.html
+Icon=xhelbos-logo
+Terminal=false
+Categories=Documentation;System;
+Keywords=manual;ajuda;guia;
