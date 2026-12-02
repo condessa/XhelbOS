@@ -31,6 +31,10 @@ class LightCssTest(unittest.TestCase):
         out = light.to_light_svg('<svg><path fill="#ffffff"/></svg>')
         self.assertIn("#1a1f2c", out)
 
+    def test_svg_hex_with_fff_prefix_is_not_corrupted(self):
+        out = light.to_light_svg('<svg><path fill="#fff8e1"/></svg>')
+        self.assertIn("#fff8e1", out)
+
     def test_secondary_background_stays_white(self):
         out = light.to_light_css("background-color: #242424;")
         self.assertIn("background-color: #ffffff", out)

@@ -48,9 +48,9 @@ def to_light_css(css: str) -> str:
 
 def to_light_svg(svg: str) -> str:
     """Troca ícones brancos do tema escuro por escuros no tema claro."""
-    for old in ("#ffffff", "#fff", "white"):
-        svg = re.sub(re.escape(old), "#1a1f2c", svg, flags=re.IGNORECASE)
-    return svg
+    svg = re.sub(r"#ffffff(?![0-9a-fA-F])", "#1a1f2c", svg, flags=re.IGNORECASE)
+    svg = re.sub(r"#fff(?![0-9a-fA-F])", "#1a1f2c", svg, flags=re.IGNORECASE)
+    return re.sub(r"\bwhite\b", "#1a1f2c", svg, flags=re.IGNORECASE)
 
 
 def build_light_theme(src: Path, dest: Path, overrides: Path) -> None:
