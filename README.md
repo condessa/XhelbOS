@@ -28,6 +28,14 @@ inspirada no **Castelo de Silves**, no Algarve.
 O conjunto é intencionalmente enxuto: não traz jogos, IDE, servidores nem suítes
 extra. Tudo isso fica a um clique no *Software*.
 
+## Aparência (claro/escuro)
+
+O menu **Aparência** alterna todo o ambiente entre o modo escuro (por omissão)
+e o modo claro: painel e menu do Cinnamon (`Xhelb` / `Xhelb-Light`), tema GTK
+(`Adwaita-dark` / `Adwaita`), ícones (`Papirus-Dark` / `Papirus`) e fundo
+(noite / amanhecer). A escolha fica guardada no utilizador e sobrevive a
+logout e reinício.
+
 ## Credenciais
 
 | Onde | Utilizador | Palavra-passe |
