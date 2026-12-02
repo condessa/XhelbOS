@@ -26,8 +26,11 @@ COLOR_MAP = {
 
 def to_light_css(css: str) -> str:
     """Troca a paleta escura do tema base pela equivalente clara."""
-    for old, new in COLOR_MAP.items():
-        css = re.sub(re.escape(old), new, css, flags=re.IGNORECASE)
+    pattern = re.compile(
+        "|".join(re.escape(key) for key in sorted(COLOR_MAP, key=len, reverse=True)),
+        flags=re.IGNORECASE,
+    )
+    css = pattern.sub(lambda m: COLOR_MAP[m.group(0).lower()], css)
     # "white" como cor, sem tocar em white-space
     css = re.sub(r"\bwhite\b(?!-)", "#1a1a1a", css, flags=re.IGNORECASE)
     # texto branco translúcido passa a escuro translúcido

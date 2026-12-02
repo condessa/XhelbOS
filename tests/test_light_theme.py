@@ -31,6 +31,11 @@ class LightCssTest(unittest.TestCase):
         out = light.to_light_svg('<svg><path fill="#ffffff"/></svg>')
         self.assertIn("#1a1f2c", out)
 
+    def test_secondary_background_stays_white(self):
+        out = light.to_light_css("background-color: #242424;")
+        self.assertIn("background-color: #ffffff", out)
+        self.assertNotIn("background-color: #1a1a1a", out)
+
 
 if __name__ == "__main__":
     unittest.main()
