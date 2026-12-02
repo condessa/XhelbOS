@@ -36,6 +36,10 @@ class LightCssTest(unittest.TestCase):
         self.assertIn("background-color: #ffffff", out)
         self.assertNotIn("background-color: #1a1a1a", out)
 
+    def test_hex_with_fff_prefix_is_not_corrupted(self):
+        out = light.to_light_css("background-color: #fff8e1;")
+        self.assertIn("#fff8e1", out)
+
 
 if __name__ == "__main__":
     unittest.main()

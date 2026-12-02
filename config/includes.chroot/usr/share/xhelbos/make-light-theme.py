@@ -27,7 +27,10 @@ COLOR_MAP = {
 def to_light_css(css: str) -> str:
     """Troca a paleta escura do tema base pela equivalente clara."""
     pattern = re.compile(
-        "|".join(re.escape(key) for key in sorted(COLOR_MAP, key=len, reverse=True)),
+        "|".join(
+            re.escape(key) + r"(?![0-9a-fA-F])"
+            for key in sorted(COLOR_MAP, key=len, reverse=True)
+        ),
         flags=re.IGNORECASE,
     )
     css = pattern.sub(lambda m: COLOR_MAP[m.group(0).lower()], css)
