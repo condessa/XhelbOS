@@ -22,7 +22,7 @@ lb config noauto \
 	--checksums sha256 \
 	--memtest none \
 	--zsync false \
-	--image-name "XhelbOS-12.26-Desktop" \
+	--image-name "XhelbOS-12.26-OOBE-Desktop" \
 	--iso-application "XhelbOS 12.26" \
 	--iso-preparer "XhelbOS <https://hcsoftware.pt>" \
 	--iso-publisher "XhelbOS — feito no Algarve by HCsoftware" \
