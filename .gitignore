@@ -32,3 +32,4 @@ config/hooks/live/
 config/hooks/normal/1*-*.hook.chroot
 config/hooks/normal/5*-*.hook.chroot
 .superpowers/
+.worktrees/
