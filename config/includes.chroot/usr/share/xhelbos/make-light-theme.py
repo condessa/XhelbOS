@@ -40,6 +40,13 @@ def to_light_css(css: str) -> str:
     return css
 
 
+def to_light_svg(svg: str) -> str:
+    """Troca ícones brancos do tema escuro por escuros no tema claro."""
+    for old in ("#ffffff", "#fff", "white"):
+        svg = re.sub(re.escape(old), "#1a1f2c", svg, flags=re.IGNORECASE)
+    return svg
+
+
 def build_light_theme(src: Path, dest: Path, overrides: Path) -> None:
     """Copia o tema base, aplica a paleta clara e junta os ajustes Xhelb."""
     src_css = src / "cinnamon.css"
@@ -48,6 +55,8 @@ def build_light_theme(src: Path, dest: Path, overrides: Path) -> None:
     dest.mkdir(parents=True, exist_ok=True)
     shutil.copytree(src, dest, dirs_exist_ok=True)
     (dest / "cinnamon.css").write_text(to_light_css(src_css.read_text(encoding="utf-8")), encoding="utf-8")
+    for svg in dest.rglob("*.svg"):
+        svg.write_text(to_light_svg(svg.read_text(encoding="utf-8")), encoding="utf-8")
     if overrides.is_file():
         with (dest / "cinnamon.css").open("a", encoding="utf-8") as fh:
             fh.write("\n" + overrides.read_text(encoding="utf-8"))

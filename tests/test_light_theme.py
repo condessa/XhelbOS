@@ -27,6 +27,10 @@ class LightCssTest(unittest.TestCase):
         out = light.to_light_css("color: rgba(255, 255, 255, 0.5);")
         self.assertIn("rgba(26, 31, 44, 0.5)", out)
 
+    def test_white_svg_icon_becomes_dark(self):
+        out = light.to_light_svg('<svg><path fill="#ffffff"/></svg>')
+        self.assertIn("#1a1f2c", out)
+
 
 if __name__ == "__main__":
     unittest.main()
