@@ -30,6 +30,13 @@ def to_light_css(css: str) -> str:
         css = re.sub(re.escape(old), new, css, flags=re.IGNORECASE)
     # "white" como cor, sem tocar em white-space
     css = re.sub(r"\bwhite\b(?!-)", "#1a1a1a", css, flags=re.IGNORECASE)
+    # texto branco translúcido passa a escuro translúcido
+    css = re.sub(
+        r"color:\s*rgba\(\s*255\s*,\s*255\s*,\s*255\s*,\s*([0-9.]+)\s*\)",
+        r"color: rgba(26, 31, 44, \1)",
+        css,
+        flags=re.IGNORECASE,
+    )
     return css
 
 

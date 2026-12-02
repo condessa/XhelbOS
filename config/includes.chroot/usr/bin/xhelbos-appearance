@@ -1,0 +1,132 @@
+#!/usr/bin/python3
+"""Alterna o ambiente XhelbOS entre o modo claro e o modo escuro."""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+
+LIGHT = {
+    ("org.cinnamon.theme", "name"): "Xhelb-Light",
+    ("org.cinnamon.desktop.interface", "gtk-theme"): "Adwaita",
+    ("org.cinnamon.desktop.interface", "icon-theme"): "Papirus",
+    ("org.cinnamon.desktop.background", "picture-uri"):
+        "file:///usr/share/backgrounds/xhelbos/xhelbos-silves-amanhecer.jpg",
+}
+
+DARK = {
+    ("org.cinnamon.theme", "name"): "Xhelb",
+    ("org.cinnamon.desktop.interface", "gtk-theme"): "Adwaita-dark",
+    ("org.cinnamon.desktop.interface", "icon-theme"): "Papirus-Dark",
+    ("org.cinnamon.desktop.background", "picture-uri"):
+        "file:///usr/share/backgrounds/xhelbos/xhelbos-silves-noite.jpg",
+}
+
+
+def settings_for(mode: str) -> dict[tuple[str, str], str]:
+    if mode == "light":
+        return dict(LIGHT)
+    if mode == "dark":
+        return dict(DARK)
+    raise ValueError(mode)
+
+
+def apply_mode(mode: str, runner=subprocess.run) -> None:
+    for (schema, key), value in settings_for(mode).items():
+        try:
+            runner(
+                ["gsettings", "set", schema, key, value],
+                check=False,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+        except (OSError, subprocess.SubprocessError):
+            continue
+
+
+def current_mode() -> str:
+    try:
+        value = subprocess.check_output(
+            ["gsettings", "get", "org.cinnamon.theme", "name"],
+            text=True,
+            stderr=subprocess.DEVNULL,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return "dark"
+    return "light" if "Xhelb-Light" in value else "dark"
+
+
+def gui() -> int:
+    import gi
+
+    gi.require_version("Gtk", "3.0")
+    from gi.repository import Gtk
+
+    win = Gtk.Window(title="Aparência")
+    win.set_default_size(480, 320)
+    win.set_position(Gtk.WindowPosition.CENTER)
+
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+    box.set_border_width(28)
+    win.add(box)
+
+    title = Gtk.Label(label="Aparência do XhelbOS")
+    title.set_xalign(0)
+    title.set_markup("<span size='x-large' weight='bold'>Aparência do XhelbOS</span>")
+    box.pack_start(title, False, False, 0)
+
+    text = Gtk.Label(
+        label="Escolhe o modo claro ou escuro. A mudança é imediata e fica "
+              "guardada para a próxima sessão."
+    )
+    text.set_line_wrap(True)
+    text.set_xalign(0)
+    box.pack_start(text, False, False, 0)
+
+    buttons = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+    light = Gtk.Button(label="Claro")
+    dark = Gtk.Button(label="Escuro")
+    close = Gtk.Button(label="Fechar")
+    buttons.pack_start(light, True, True, 0)
+    buttons.pack_start(dark, True, True, 0)
+    buttons.pack_start(close, False, False, 0)
+    box.pack_start(buttons, False, False, 0)
+
+    status = Gtk.Label(label="")
+    status.set_xalign(0)
+    status.set_line_wrap(True)
+    box.pack_end(status, False, False, 0)
+
+    def update_status(mode: str) -> None:
+        if mode == "light":
+            status.set_text("Modo claro ativo.")
+        else:
+            status.set_text("Modo escuro ativo.")
+
+    def choose(mode: str) -> None:
+        apply_mode(mode)
+        update_status(mode)
+
+    light.connect("clicked", lambda *_: choose("light"))
+    dark.connect("clicked", lambda *_: choose("dark"))
+    close.connect("clicked", lambda *_: win.close())
+    win.connect("destroy", Gtk.main_quit)
+
+    update_status(current_mode())
+    win.show_all()
+    Gtk.main()
+    return 0
+
+
+def main(argv: list[str]) -> int:
+    if "--light" in argv:
+        apply_mode("light")
+        return 0
+    if "--dark" in argv:
+        apply_mode("dark")
+        return 0
+    return gui()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv))

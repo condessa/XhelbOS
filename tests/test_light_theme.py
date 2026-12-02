@@ -23,6 +23,10 @@ class LightCssTest(unittest.TestCase):
     def test_white_space_property_is_not_corrupted(self):
         self.assertIn("white-space: nowrap", light.to_light_css("white-space: nowrap"))
 
+    def test_rgba_white_text_becomes_dark(self):
+        out = light.to_light_css("color: rgba(255, 255, 255, 0.5);")
+        self.assertIn("rgba(26, 31, 44, 0.5)", out)
+
 
 if __name__ == "__main__":
     unittest.main()

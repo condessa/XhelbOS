@@ -32,6 +32,15 @@ rm -rf /usr/share/themes/Xhelb/cinnamon
 cp -a /usr/share/cinnamon/theme /usr/share/themes/Xhelb/cinnamon
 cat /usr/share/xhelbos/theme-overrides.css >> /usr/share/themes/Xhelb/cinnamon/cinnamon.css
 
+# --- Tema Cinnamon Xhelb-Light (variante clara) ---------------------------
+if [ -f /usr/share/xhelbos/make-light-theme.py ]; then
+	rm -rf /usr/share/themes/Xhelb-Light
+	python3 /usr/share/xhelbos/make-light-theme.py \
+		/usr/share/cinnamon/theme \
+		/usr/share/themes/Xhelb-Light \
+		/usr/share/xhelbos/theme-overrides-light.css
+fi
+
 # --- Plymouth -------------------------------------------------------------
 if command -v plymouth-set-default-theme >/dev/null 2>&1; then
 	plymouth-set-default-theme -R xhelbos || plymouth-set-default-theme xhelbos || true

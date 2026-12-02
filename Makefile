@@ -35,8 +35,12 @@ check:
 		-not -path './binary/*' -not -path './cache/*' -not -path './.build/*' \
 		-print0 | xargs -0 -r -n1 python3 -m py_compile
 	@python3 -m py_compile config/includes.chroot/usr/bin/xhelbos-consent \
-		config/includes.chroot/usr/bin/xhelbos-report
+		config/includes.chroot/usr/bin/xhelbos-report \
+		config/includes.chroot/usr/bin/xhelbos-appearance \
+		config/includes.chroot/usr/share/xhelbos/make-light-theme.py
 	@rm -rf config/includes.chroot/usr/bin/__pycache__
+	@echo "== testes unitários"
+	@python3 -m unittest discover -s tests -v
 	@echo "== YAML do Calamares"
 	@python3 -c "import glob,yaml; [yaml.safe_load(open(f)) for f in glob.glob('config/includes.chroot/etc/calamares/**/*', recursive=True) if f.endswith(('.desc','.conf'))]; print('yaml ok')"
 	@echo "== SVG"
