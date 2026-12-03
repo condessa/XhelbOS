@@ -7,6 +7,12 @@ inspirada no **Castelo de Silves**, no Algarve.
 
 ![Wallpaper do XhelbOS](branding/ready/wallpaper/xhelbos-silves-noite.jpg)
 
+## Descarregar
+
+A ISO está em [Releases](https://github.com/condessa/XhelbOS/releases), dividida
+em duas partes; junta-as com `cat` e confirma o `SHA256SUMS` (ver
+`docs/COMO-JUNTAR.md`).
+
 ## O que traz
 
 | Área | Incluído |
