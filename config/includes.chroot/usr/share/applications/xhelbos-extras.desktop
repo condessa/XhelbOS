@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Extras
+Comment=Instalar AnyDesk portátil e VirtualBox
+Exec=xhelbos-extras
+Icon=xhelbos-logo
+Terminal=false
+Categories=System;Settings;
+Keywords=anydesk;virtualbox;extras;

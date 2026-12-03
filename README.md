@@ -28,6 +28,17 @@ inspirada no **Castelo de Silves**, no Algarve.
 O conjunto é intencionalmente enxuto: não traz jogos, IDE, servidores nem suítes
 extra. Tudo isso fica a um clique no *Software*.
 
+## Extras (AnyDesk e VirtualBox)
+
+O menu **Extras** instala, a pedido e com ligação à Internet:
+
+- **AnyDesk portátil** — descarrega o `tar.gz` oficial, extrai para
+  `~/.local/opt/anydesk` e cria o atalho; não precisa de root.
+- **VirtualBox** — descarrega o pacote oficial da Oracle e instala com
+  `apt`; pede a password de administrador e compila os módulos do kernel.
+
+Nada disto vai dentro da ISO; só é descarregado quando o utilizador pede.
+
 ## Aparência (claro/escuro)
 
 O menu **Aparência** alterna todo o ambiente entre o modo escuro (por omissão)

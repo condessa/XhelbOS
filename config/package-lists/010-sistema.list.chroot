@@ -41,3 +41,4 @@ lvm2
 mdadm
 smartmontools
 lsb-release
+tar

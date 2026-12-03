@@ -1,0 +1,79 @@
+#!/usr/bin/python3
+"""Extras do XhelbOS: AnyDesk portátil e VirtualBox."""
+
+from __future__ import annotations
+import shutil
+import subprocess
+import sys
+
+
+def launch(mode: str) -> None:
+    term = shutil.which("x-terminal-emulator") or shutil.which("xterm")
+    if not term:
+        raise RuntimeError("terminal não encontrado")
+    subprocess.Popen([term, "-e", "/usr/bin/xhelbos-extras-install", mode])
+
+
+def gui() -> int:
+    import gi
+    gi.require_version("Gtk", "3.0")
+    from gi.repository import Gtk
+
+    win = Gtk.Window(title="Extras do XhelbOS")
+    win.set_default_size(640, 430)
+    win.set_position(Gtk.WindowPosition.CENTER)
+
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+    box.set_border_width(26)
+    win.add(box)
+
+    title = Gtk.Label()
+    title.set_markup("<span size='x-large' weight='bold'>Extras do XhelbOS</span>")
+    title.set_xalign(0)
+    box.pack_start(title, False, False, 0)
+
+    intro = Gtk.Label(label="Instala aplicações adicionais a partir das fontes oficiais. É precisa ligação à Internet. Ao instalar, aceitas os termos do fabricante.")
+    intro.set_line_wrap(True)
+    intro.set_xalign(0)
+    box.pack_start(intro, False, False, 0)
+
+    focused = Gtk.Frame(label="AnyDesk (portátil)")
+    fbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+    fbox.set_border_width(14)
+    fbox.pack_start(Gtk.Label(label="Acesso remoto. Descarrega o tar.gz oficial e instala em ~/.local; não precisa de root."), False, False, 0)
+    anydesk = Gtk.Button(label="Instalar AnyDesk")
+    fbox.pack_start(anydesk, False, False, 0)
+    focused.add(fbox)
+    box.pack_start(focused, False, False, 0)
+
+    vboxframe = Gtk.Frame(label="VirtualBox")
+    vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+    vbox.set_border_width(14)
+    vbox.pack_start(Gtk.Label(label="Máquinas virtuais. Instala o pacote oficial da Oracle; pede a password de administrador."), False, False, 0)
+    virtualbox = Gtk.Button(label="Instalar VirtualBox")
+    vbox.pack_start(virtualbox, False, False, 0)
+    vboxframe.add(vbox)
+    box.pack_start(vboxframe, False, False, 0)
+
+    status = Gtk.Label(label="")
+    status.set_xalign(0)
+    status.set_line_wrap(True)
+    box.pack_end(status, False, False, 0)
+
+    def run(mode: str, label: str) -> None:
+        try:
+            launch(mode)
+            status.set_text(f"{label}: seguiu no terminal. Fecha esta janela quando terminar.")
+        except (OSError, RuntimeError) as exc:
+            status.set_text(f"Não foi possível abrir o instalador: {exc}")
+
+    anydesk.connect("clicked", lambda *_: run("anydesk", "AnyDesk"))
+    virtualbox.connect("clicked", lambda *_: run("virtualbox", "VirtualBox"))
+    win.connect("destroy", Gtk.main_quit)
+    win.show_all()
+    Gtk.main()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(0 if "--install" in sys.argv else gui())
