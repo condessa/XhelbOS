@@ -3,7 +3,7 @@
 # Cria as pastas pessoais em português e o atalho «Instalar o XhelbOS»,
 # apenas na sessão live (nunca no sistema instalado).
 
-LIVE_USER="xhelbos"
+LIVE_USER="oem"
 HOME_DIR="/home/${LIVE_USER}"
 
 [ -d "${HOME_DIR}" ] || exit 0
@@ -58,7 +58,7 @@ EOF
 chmod 0755 "${HOME_DIR}/Ambiente de Trabalho/Ligar à rede.desktop"
 
 # Sudo sem palavra-passe apenas na sessão live (não vai para o sistema instalado)
-printf 'xhelbos ALL=(ALL) NOPASSWD: ALL\n' > /etc/sudoers.d/90-xhelbos-live
+printf 'oem ALL=(ALL) NOPASSWD: ALL\n' > /etc/sudoers.d/90-xhelbos-live
 chmod 0440 /etc/sudoers.d/90-xhelbos-live
 chown -R "${LIVE_USER}:${LIVE_USER}" "${HOME_DIR}" 2>/dev/null || true
 

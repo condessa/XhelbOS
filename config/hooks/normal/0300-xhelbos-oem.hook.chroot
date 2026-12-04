@@ -2,7 +2,7 @@
 # Utilizador OEM temporário e assistente de primeiro arranque.
 set -euo pipefail
 
-id oem >/dev/null 2>&1 || useradd -m -s /bin/bash -G adm,cdrom,dip,plugdev oem
+id oem >/dev/null 2>&1 || useradd -m -s /bin/bash -G sudo,adm,cdrom,dip,plugdev oem
 usermod -p "$(openssl passwd -6 oem)" oem
 
 mkdir -p /var/lib/xhelbos
