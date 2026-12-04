@@ -3,7 +3,7 @@
 set -euo pipefail
 
 id oem >/dev/null 2>&1 || useradd -m -s /bin/bash -G adm,cdrom,dip,plugdev oem
-passwd -l oem >/dev/null 2>&1 || true
+usermod -p "$(openssl passwd -6 oem)" oem
 
 mkdir -p /var/lib/xhelbos
 touch /var/lib/xhelbos/oem-pending
