@@ -28,7 +28,8 @@ esac
 case "$KEYBOARD" in pt|us|es|fr|it) ;; *) fail "Teclado não suportado." ;; esac
 
 useradd -m -s /bin/bash -G sudo,adm,cdrom,dip,plugdev "$USERNAME"
-printf '%s:%s\n' "$USERNAME" "$PASSWORD" | chpasswd
+HASH="$(openssl passwd -6 "$PASSWORD")" || fail "Não foi possível gerar a password."
+usermod -p "$HASH" "$USERNAME"
 usermod -c "$FULLNAME" "$USERNAME" 2>/dev/null || true
 
 # Idioma e teclado
