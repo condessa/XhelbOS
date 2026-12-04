@@ -1,0 +1,10 @@
+[Unit]
+Description=Remover a conta temporária OEM do XhelbOS
+Before=lightdm.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/xhelbos-oem-cleanup
+
+[Install]
+WantedBy=multi-user.target

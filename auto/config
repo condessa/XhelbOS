@@ -22,11 +22,11 @@ lb config noauto \
 	--checksums sha256 \
 	--memtest none \
 	--zsync false \
-	--image-name "XhelbOS-12.26-Desktop" \
-	--iso-application "XhelbOS 12.26" \
+	--image-name "XhelbOS-12.26-OEM-Desktop" \
+	--iso-application "XhelbOS 12.26 OEM" \
 	--iso-preparer "XhelbOS <https://hcsoftware.pt>" \
 	--iso-publisher "XhelbOS — feito no Algarve by HCsoftware" \
-	--iso-volume "XHELBOS" \
+	--iso-volume "XHELBOS-OEM" \
 	--bootappend-live "boot=live components username=xhelbos hostname=xhelbos locales=pt_PT.UTF-8 keyboard-layouts=pt timezone=Europe/Lisbon quiet splash" \
 	--bootappend-live-failsafe "boot=live components username=xhelbos hostname=xhelbos locales=pt_PT.UTF-8 keyboard-layouts=pt timezone=Europe/Lisbon nomodeset xforcevesa" \
 	"${@}"

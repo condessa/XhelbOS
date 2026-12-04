@@ -1,0 +1,190 @@
+#!/usr/bin/python3
+"""Assistente de primeiro arranque do XhelbOS (OEM), multi-idioma."""
+
+from __future__ import annotations
+import re
+import subprocess
+import sys
+import unicodedata
+
+LANGS = [
+    ("pt_PT.UTF-8", "Português (Portugal)", "pt"),
+    ("en_US.UTF-8", "English (US)", "us"),
+    ("es_ES.UTF-8", "Español", "es"),
+    ("fr_FR.UTF-8", "Français", "fr"),
+    ("it_IT.UTF-8", "Italiano", "it"),
+]
+
+T = {
+    "pt": {
+        "title": "Bem-vindo ao XhelbOS",
+        "intro": "Vamos criar a tua conta e preparar o sistema. Podes ligar-te à Wi-Fi agora.",
+        "language": "Idioma", "keyboard": "Teclado",
+        "name": "Nome completo", "username": "Nome de utilizador",
+        "password": "Palavra-passe", "confirm": "Confirmar palavra-passe",
+        "wifi": "Configurar Wi-Fi", "create": "Criar conta e começar",
+        "mismatch": "As palavras-passe não coincidem.",
+        "short": "A palavra-passe tem de ter pelo menos 6 caracteres.",
+        "baduser": "Nome de utilizador inválido.",
+        "creating": "A criar a conta…", "error": "Não foi possível criar a conta: ",
+    },
+    "en": {
+        "title": "Welcome to XhelbOS",
+        "intro": "Let's create your account and set up the system. You can connect to Wi-Fi now.",
+        "language": "Language", "keyboard": "Keyboard",
+        "name": "Full name", "username": "Username",
+        "password": "Password", "confirm": "Confirm password",
+        "wifi": "Set up Wi-Fi", "create": "Create account and start",
+        "mismatch": "Passwords do not match.",
+        "short": "Password must be at least 6 characters.",
+        "baduser": "Invalid username.",
+        "creating": "Creating account…", "error": "Could not create account: ",
+    },
+    "es": {
+        "title": "Bienvenido a XhelbOS",
+        "intro": "Vamos a crear tu cuenta y preparar el sistema. Puedes conectarte al Wi-Fi ahora.",
+        "language": "Idioma", "keyboard": "Teclado",
+        "name": "Nombre completo", "username": "Nombre de usuario",
+        "password": "Contraseña", "confirm": "Confirmar contraseña",
+        "wifi": "Configurar Wi-Fi", "create": "Crear cuenta y empezar",
+        "mismatch": "Las contraseñas no coinciden.",
+        "short": "La contraseña debe tener al menos 6 caracteres.",
+        "baduser": "Nombre de usuario no válido.",
+        "creating": "Creando la cuenta…", "error": "No se pudo crear la cuenta: ",
+    },
+    "fr": {
+        "title": "Bienvenue dans XhelbOS",
+        "intro": "Créons votre compte et préparons le système. Vous pouvez vous connecter au Wi-Fi maintenant.",
+        "language": "Langue", "keyboard": "Clavier",
+        "name": "Nom complet", "username": "Nom d'utilisateur",
+        "password": "Mot de passe", "confirm": "Confirmer le mot de passe",
+        "wifi": "Configurer le Wi-Fi", "create": "Créer le compte et démarrer",
+        "mismatch": "Les mots de passe ne correspondent pas.",
+        "short": "Le mot de passe doit contenir au moins 6 caractères.",
+        "baduser": "Nom d'utilisateur invalide.",
+        "creating": "Création du compte…", "error": "Impossible de créer le compte : ",
+    },
+    "it": {
+        "title": "Benvenuto in XhelbOS",
+        "intro": "Creiamo il tuo account e prepariamo il sistema. Puoi collegarti al Wi-Fi ora.",
+        "language": "Lingua", "keyboard": "Tastiera",
+        "name": "Nome completo", "username": "Nome utente",
+        "password": "Password", "confirm": "Conferma password",
+        "wifi": "Configura Wi-Fi", "create": "Crea account e inizia",
+        "mismatch": "Le password non coincidono.",
+        "short": "La password deve avere almeno 6 caratteri.",
+        "baduser": "Nome utente non valido.",
+        "creating": "Creazione dell'account…", "error": "Impossibile creare l'account: ",
+    },
+}
+
+
+def clean_username(name: str) -> str:
+    s = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower()
+    s = re.sub(r"[^a-z0-9_-]+", ".", s).strip("._-")
+    if not s or not re.match(r"^[a-z_]", s):
+        s = "utilizador" if not s else "u" + s
+    return s[:32]
+
+
+def gui() -> int:
+    import gi
+    gi.require_version("Gtk", "3.0")
+    from gi.repository import Gtk
+
+    win = Gtk.Window(title="XhelbOS")
+    win.set_default_size(640, 560)
+    win.set_position(Gtk.WindowPosition.CENTER)
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+    box.set_border_width(26)
+    win.add(box)
+
+    title = Gtk.Label(); title.set_xalign(0)
+    title.set_markup("<span size='xx-large' weight='bold'>XhelbOS</span>")
+    box.pack_start(title, False, False, 0)
+    subtitle = Gtk.Label(); subtitle.set_xalign(0); subtitle.set_line_wrap(True)
+    box.pack_start(subtitle, False, False, 0)
+
+    grid = Gtk.Grid(column_spacing=12, row_spacing=8)
+    box.pack_start(grid, False, False, 0)
+
+    lang = Gtk.ComboBoxText()
+    for code, label, _kb in LANGS:
+        lang.append(code, label)
+    lang.set_active(0)
+    kb = Gtk.ComboBoxText()
+    for code in ("pt", "us", "es", "fr", "it"):
+        kb.append(code, code)
+    kb.set_active(0)
+
+    name = Gtk.Entry(); user = Gtk.Entry(); pw = Gtk.Entry(); pw2 = Gtk.Entry()
+    pw.set_visibility(False); pw2.set_visibility(False)
+
+    labels = {}
+    def row(label, widget, r):
+        lab = Gtk.Label(label=""); lab.set_xalign(0)
+        labels[label] = lab
+        grid.attach(lab, 0, r, 1, 1)
+        grid.attach(widget, 1, r, 1, 1)
+        return lab
+
+    row("language", lang, 0); row("keyboard", kb, 1)
+    row("name", name, 2); row("username", user, 3)
+    row("password", pw, 4); row("confirm", pw2, 5)
+
+    actions = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+    wifi = Gtk.Button(); create = Gtk.Button(); create.get_style_context().add_class("suggested-action")
+    actions.pack_start(wifi, False, False, 0)
+    actions.pack_end(create, False, False, 0)
+    box.pack_start(actions, False, False, 0)
+
+    status = Gtk.Label(); status.set_xalign(0); status.set_line_wrap(True)
+    box.pack_end(status, False, False, 0)
+
+    def t(key: str) -> str:
+        return T[LANGS[lang.get_active()][2]][key]
+
+    def refresh() -> None:
+        subtitle.set_text(t("intro"))
+        for k, lab in labels.items():
+            lab.set_text(t(k))
+        wifi.set_label(t("wifi")); create.set_label(t("create"))
+        win.set_title(t("title"))
+
+    lang.connect("changed", lambda *_: (refresh(), kb.set_active(lang.get_active())))
+    name.connect("changed", lambda *_: (not user.get_text()) and user.set_text(clean_username(name.get_text())))
+
+    def on_wifi(*_a) -> None:
+        try: subprocess.Popen(["nm-connection-editor"])
+        except OSError: pass
+
+    def on_create(*_a) -> None:
+        full = name.get_text().strip()
+        username = user.get_text().strip()
+        if not re.match(r"^[a-z_][a-z0-9_-]*$", username):
+            status.set_text(t("baduser")); return
+        if len(pw.get_text()) < 6:
+            status.set_text(t("short")); return
+        if pw.get_text() != pw2.get_text():
+            status.set_text(t("mismatch")); return
+        status.set_text(t("creating")); create.set_sensitive(False)
+        code, label, _kb = LANGS[lang.get_active()]
+        p = subprocess.run(
+            ["sudo", "-n", "/usr/libexec/xhelbos-oem-apply", username, full or username, code, kb.get_active_id() or "us"],
+            input=pw.get_text() + "\n", text=True, capture_output=True,
+        )
+        if p.returncode != 0:
+            create.set_sensitive(True)
+            status.set_text(t("error") + (p.stderr.strip() or str(p.returncode)))
+        else:
+            status.set_text("…")
+            win.set_sensitive(False)
+
+    wifi.connect("clicked", on_wifi); create.connect("clicked", on_create)
+    win.connect("destroy", Gtk.main_quit)
+    refresh(); win.show_all(); Gtk.main()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(gui())

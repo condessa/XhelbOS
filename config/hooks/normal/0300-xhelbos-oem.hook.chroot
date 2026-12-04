@@ -1,0 +1,19 @@
+#!/bin/bash
+# Utilizador OEM temporário e assistente de primeiro arranque.
+set -euo pipefail
+
+id oem >/dev/null 2>&1 || useradd -m -s /bin/bash -G adm,cdrom,dip,plugdev oem
+passwd -l oem >/dev/null 2>&1 || true
+
+mkdir -p /var/lib/xhelbos
+touch /var/lib/xhelbos/oem-pending
+chmod 0755 /usr/bin/xhelbos-oem-setup /usr/libexec/xhelbos-oem-apply /usr/libexec/xhelbos-oem-cleanup
+chmod 0440 /etc/sudoers.d/xhelbos-oem
+systemctl enable xhelbos-oem-cleanup.service >/dev/null 2>&1 || true
+
+# Locales para os idiomas do assistente
+for l in en_US.UTF-8 es_ES.UTF-8 fr_FR.UTF-8 it_IT.UTF-8; do
+	sed -i "s/^# *${l%% *} UTF-8/${l%% *} UTF-8/" /etc/locale.gen 2>/dev/null || true
+	grep -q "^${l%% *} UTF-8" /etc/locale.gen 2>/dev/null || echo "${l%% *} UTF-8" >> /etc/locale.gen
+done
+locale-gen >/dev/null 2>&1 || true

@@ -35,3 +35,12 @@ unattended-upgrades
 ufw
 gufw
 timeshift
+firefox-esr-l10n-es-es
+firefox-esr-l10n-fr
+firefox-esr-l10n-it
+thunderbird-l10n-es-es
+thunderbird-l10n-fr
+thunderbird-l10n-it
+libreoffice-l10n-es
+libreoffice-l10n-fr
+libreoffice-l10n-it

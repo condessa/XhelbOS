@@ -1,0 +1,66 @@
+#!/bin/bash
+# Cria a conta real do utilizador e retira o utilizador OEM.
+set -euo pipefail
+
+USERNAME="${1:-}"
+FULLNAME="${2:-}"
+LANG_CODE="${3:-pt_PT.UTF-8}"
+KEYBOARD="${4:-pt}"
+
+IFS= read -r PASSWORD || true
+
+fail() { echo "$*" >&2; exit 1; }
+
+[[ "$USERNAME" =~ ^[a-z_][a-z0-9_-]*$ ]] || fail "Nome de utilizador inválido."
+[ "$USERNAME" != "oem" ] && [ "$USERNAME" != "root" ] || fail "Nome reservado."
+[ ${#PASSWORD} -ge 6 ] || fail "A password tem de ter pelo menos 6 caracteres."
+id "$USERNAME" >/dev/null 2>&1 && fail "Esse utilizador já existe."
+
+case "$LANG_CODE" in
+  pt_PT.UTF-8) TZ="Europe/Lisbon"; LANG_NAME="pt_PT:pt" ;;
+  en_US.UTF-8) TZ="Europe/London"; LANG_NAME="en_US:en" ;;
+  es_ES.UTF-8) TZ="Europe/Madrid"; LANG_NAME="es_ES:es" ;;
+  fr_FR.UTF-8) TZ="Europe/Paris"; LANG_NAME="fr_FR:fr" ;;
+  it_IT.UTF-8) TZ="Europe/Rome"; LANG_NAME="it_IT:it" ;;
+  *) fail "Idioma não suportado." ;;
+esac
+
+case "$KEYBOARD" in pt|us|es|fr|it) ;; *) fail "Teclado não suportado." ;; esac
+
+useradd -m -s /bin/bash -G sudo,adm,cdrom,dip,plugdev "$USERNAME"
+printf '%s:%s\n' "$USERNAME" "$PASSWORD" | chpasswd
+usermod -c "$FULLNAME" "$USERNAME" 2>/dev/null || true
+
+# Idioma e teclado
+sed -i "s/^# *${LANG_CODE%% *} UTF-8/${LANG_CODE%% *} UTF-8/" /etc/locale.gen 2>/dev/null || true
+grep -q "^${LANG_CODE%% *} UTF-8" /etc/locale.gen 2>/dev/null || echo "${LANG_CODE%% *} UTF-8" >> /etc/locale.gen
+locale-gen >/dev/null 2>&1 || true
+printf 'LANG=%s\nLANGUAGE=%s\n' "$LANG_CODE" "$LANG_NAME" > /etc/default/locale
+ln -sf "/usr/share/zoneinfo/$TZ" /etc/localtime
+printf '%s\n' "$TZ" > /etc/timezone
+cat > /etc/default/keyboard <<EOF
+XKBMODEL="pc105"
+XKBLAYOUT="$KEYBOARD"
+XKBVARIANT=""
+XKBOPTIONS=""
+BACKSPACE="guess"
+EOF
+
+# Autologin para a nova conta
+cat > /etc/lightdm/lightdm.conf <<EOF
+[Seat:*]
+autologin-user=$USERNAME
+autologin-user-timeout=0
+user-session=cinnamon
+EOF
+
+# Desativar a conta OEM e agendar a sua remoção no próximo arranque
+usermod -L oem 2>/dev/null || true
+rm -f /etc/sudoers.d/xhelbos-oem
+rm -f /etc/xdg/autostart/xhelbos-oem-setup.desktop
+touch /var/lib/xhelbos/oem-done
+rm -f /var/lib/xhelbos/oem-pending
+systemctl enable xhelbos-oem-cleanup.service >/dev/null 2>&1 || true
+
+echo "Conta criada. A reiniciar…"
+systemctl --no-block reboot

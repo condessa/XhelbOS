@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Configuração inicial do XhelbOS
+Comment=Criar a conta e configurar o sistema
+Exec=sh -c "if [ ! -e /run/live/medium ] && [ -e /var/lib/xhelbos/oem-pending ]; then exec /usr/bin/xhelbos-oem-setup; fi"
+Icon=xhelbos-logo
+Terminal=false
+OnlyShowIn=X-Cinnamon;
+X-GNOME-Autostart-enabled=true
